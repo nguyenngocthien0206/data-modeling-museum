@@ -67,6 +67,14 @@ def small_data_vault(small_staging, small_data_dir) -> Paths:
     return small_staging
 
 
+@pytest.fixture(scope="session")
+def small_obt(small_staging, small_data_dir) -> Paths:
+    """The OBT model (intermediate layer and wide tables) built with its dbt tests."""
+    args = ["build", "--model", "obt", "--scale", "small", "--data-dir", str(small_data_dir)]
+    assert main(args) == 0
+    return small_staging
+
+
 def attach(paths: Paths, *models: str) -> duckdb.DuckDBPyConnection:
     """In-memory DuckDB with the given model files attached read-only, by catalog name."""
     con = duckdb.connect()
