@@ -59,6 +59,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     bench = commands.add_parser("bench", help="run the metrics")
     _add_scale(bench)
+    bench.add_argument("--model", choices=MODELS[1:], help="measure only this model")
+    bench.add_argument(
+        "--only",
+        type=lambda value: [part.strip() for part in value.split(",") if part.strip()],
+        default=None,
+        help="comma-separated subset of: build, storage, code, complexity, timing",
+    )
+    bench.add_argument(
+        "--days", type=int, default=7, help="daily incremental runs to time (default 7)"
+    )
+    bench.add_argument("--data-dir", type=Path, default=Path("data"), help="root of data/<scale>")
 
     challenge = commands.add_parser("challenge", help="run or inspect a challenge")
     challenge_commands = challenge.add_subparsers(dest="action", required=True, metavar="<action>")
@@ -71,6 +82,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     report = commands.add_parser("report", help="generate result tables and charts")
     _add_scale(report)
+    report.add_argument("--data-dir", type=Path, default=Path("data"), help="root of data/<scale>")
 
     run_all = commands.add_parser("all", help="run everything in order")
     _add_scale(run_all)
@@ -124,10 +136,47 @@ def run_verify(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def run_bench(args: argparse.Namespace) -> int:
+    from museum.metrics import bench
+    from museum.warehouse import BUILT_MODELS, BuildError, Paths
+
+    if args.model and args.model not in BUILT_MODELS:
+        print(f"museum bench: model {args.model!r} is not implemented yet", file=sys.stderr)
+        return NOT_IMPLEMENTED
+    paths = Paths.for_scale(args.data_dir, args.scale)
+    models = [args.model] if args.model else None
+    try:
+        written = bench(paths, args.scale, models, args.only, args.days)
+    except (ValueError, FileNotFoundError, BuildError) as error:
+        print(f"museum bench: {error}", file=sys.stderr)
+        return 1
+    for path in written:
+        print(f"wrote {path}")
+    return 0
+
+
+def run_report(args: argparse.Namespace) -> int:
+    from museum.report import report
+    from museum.warehouse import Paths
+
+    try:
+        written = report(Paths.for_scale(args.data_dir, args.scale).results)
+    except (ValueError, FileNotFoundError) as error:
+        print(f"museum report: {error}", file=sys.stderr)
+        return 1
+    for path in written:
+        print(f"wrote {path}")
+    return 0
+
+
 def run_all(args: argparse.Namespace) -> int:
-    """Generate, build every model that exists, verify. Stops at the first failing step."""
+    """Generate, build every model that exists, verify, bench, report.
+
+    Stops at the first failing step, so no metric is measured on a wrong answer.
+    """
     common = ["--scale", args.scale, "--data-dir", str(args.data_dir)]
-    for step in (["generate", *common], ["build", *common], ["verify", *common]):
+    steps = ("generate", "build", "verify", "bench", "report")
+    for step in ([name, *common] for name in steps):
         code = main(step)
         if code != 0:
             return code
@@ -142,6 +191,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_build(args)
     if args.command == "verify":
         return run_verify(args)
+    if args.command == "bench":
+        return run_bench(args)
+    if args.command == "report":
+        return run_report(args)
     if args.command == "all":
         return run_all(args)
     name = args.command if args.command != "challenge" else f"challenge {args.action}"
