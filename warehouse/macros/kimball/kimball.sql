@@ -4,6 +4,10 @@
     timestamp '9999-12-31 00:00:00'
 {%- endmacro %}
 
+{% macro kimball_beginning_of_time() -%}
+    timestamp '1900-01-01 00:00:00'
+{%- endmacro %}
+
 {% macro kimball_changed_keys(versions_models, key) -%}
     {#-
         Keys with a version landed after the newest one already in this table. On a full
@@ -22,8 +26,11 @@
     {#-
         Type 2 history from landed versions. A version only opens a new row when a
         tracked (type 2) attribute changed; other changes are type 1 and are applied to
-        every row by the caller. valid_from is the business time of the change
+        every row by the caller. A later row is valid from the business time of its change
         (updated_at), so late facts find the version that was in effect when they happened.
+        The first row of every key is valid from the beginning of time: before the first
+        extract we know nothing better, and anything that happened earlier (a member who
+        joined years ago, a new hire's first shift before HR wrote the row) must still find it.
 
         _load_date on every row is the newest load seen for that key, including versions
         that only changed type 1 attributes, so the incremental watermark never skips them.
@@ -32,13 +39,17 @@
         md5(concat_ws('|', {% for c in tracked %}coalesce(cast({{ c }} as varchar), '<null>'){% if not loop.last %}, {% endif %}{% endfor %}))
     {%- endset %}
     select
-        * exclude (_load_date, _state, _previous_state, _key_loaded),
+        * exclude (_load_date, _state, _previous_state, _key_loaded, _changed_at),
         _key_loaded as _load_date,
         row_number() over history as version_number,
-        coalesce(lead(valid_from) over history, {{ kimball_far_future() }}) as valid_to,
-        lead(valid_from) over history is null as is_current
+        case
+            when row_number() over history = 1 then {{ kimball_beginning_of_time() }}
+            else _changed_at
+        end as valid_from,
+        coalesce(lead(_changed_at) over history, {{ kimball_far_future() }}) as valid_to,
+        lead(_changed_at) over history is null as is_current
     from (
-        select *, updated_at as valid_from
+        select *, updated_at as _changed_at
         from (
             select
                 *,
@@ -51,7 +62,7 @@
         )
         where _previous_state is null or _previous_state <> _state
     )
-    window history as (partition by {{ key }} order by valid_from)
+    window history as (partition by {{ key }} order by _changed_at)
 {%- endmacro %}
 
 {% macro kimball_surrogate_key(natural_key, version='version_number') -%}

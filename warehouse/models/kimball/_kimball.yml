@@ -28,6 +28,10 @@ models:
     columns:
       - name: geography_key
         data_tests: [unique, not_null]
+      - name: district_name
+        data_tests: [not_null]
+      - name: province_name
+        data_tests: [not_null]
 
   - name: dim_store
     description: Stores, type 2 on every attribute, geography flattened in.
