@@ -26,3 +26,12 @@ models:
     3nf:
       +materialized: table
       +database: three_nf
+    data_vault:
+      +materialized: table
+      +database: data_vault
+      raw_vault:
+        +materialized: incremental
+        +incremental_strategy: append
+      business_vault:
+        +materialized: incremental
+        +incremental_strategy: append
