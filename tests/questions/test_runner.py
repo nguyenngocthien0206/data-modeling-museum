@@ -11,7 +11,7 @@ from museum.questions.runner import OutsideModel, answers, run_answer, verify
 
 def test_answer_files_are_discovered():
     question = load_question(QUESTIONS_DIR / "q01_weekly_store_revenue")
-    assert [a.label for a in answers(question)] == ["kimball"]
+    assert [a.label for a in answers(question)] == ["3nf core", "3nf mart", "kimball"]
 
 
 def test_kimball_answers_match_the_reference(small_kimball):
@@ -19,6 +19,14 @@ def test_kimball_answers_match_the_reference(small_kimball):
     assert sorted(v.question.id for v in verdicts) == [f"q{i:02d}" for i in range(1, 11)]
     for verdict in verdicts:
         assert verdict.comparison.ok, verdict.comparison.report()
+
+
+def test_3nf_answers_match_the_reference_on_both_layers(small_3nf):
+    verdicts = verify(small_3nf, model="3nf")
+    assert len(verdicts) == 20
+    assert {v.answer.layer for v in verdicts} == {"core", "mart"}
+    for verdict in verdicts:
+        assert verdict.comparison.ok, f"{verdict.answer.label}: {verdict.comparison.report()}"
 
 
 def test_an_answer_cannot_read_outside_its_model(small_kimball, tmp_path):
@@ -31,10 +39,11 @@ def test_an_answer_cannot_read_outside_its_model(small_kimball, tmp_path):
     (folder / "kimball.sql").write_text("select * from stg_customer", encoding="utf-8")
     question = load_question(folder)
     with pytest.raises(OutsideModel, match="kimball.duckdb"):
-        run_answer(answers(question)[0], small_kimball)
+        run_answer(next(a for a in answers(question) if a.model == "kimball"), small_kimball)
 
 
-def test_verify_command(small_kimball, small_data_dir, capsys):
+def test_verify_command(small_kimball, small_3nf, small_data_dir, capsys):
     assert main(["verify", "--scale", "small", "--data-dir", str(small_data_dir)]) == 0
     out = capsys.readouterr().out
-    assert "q01 | pass" in out and "q08 | pass" in out
+    assert "q01 | pass | pass | pass" in out
+    assert "30 of 30 answers match the reference" in out

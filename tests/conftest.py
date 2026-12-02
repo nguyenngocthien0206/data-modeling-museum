@@ -51,6 +51,14 @@ def small_kimball(small_staging, small_data_dir) -> Paths:
     return small_staging
 
 
+@pytest.fixture(scope="session")
+def small_3nf(small_staging, small_data_dir) -> Paths:
+    """The 3NF model (EDW core and mart) built with its dbt tests on the small profile."""
+    args = ["build", "--model", "3nf", "--scale", "small", "--data-dir", str(small_data_dir)]
+    assert main(args) == 0
+    return small_staging
+
+
 def attach(paths: Paths, *models: str) -> duckdb.DuckDBPyConnection:
     """In-memory DuckDB with the given model files attached read-only, by catalog name."""
     con = duckdb.connect()

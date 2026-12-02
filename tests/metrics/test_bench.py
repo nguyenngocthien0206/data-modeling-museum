@@ -24,7 +24,7 @@ def bench_paths(small_kimball, tmp_path_factory) -> Paths:
 
 @pytest.fixture(scope="module")
 def documents(bench_paths) -> dict:
-    written = bench(bench_paths, "small", days=1)
+    written = bench(bench_paths, "small", models=["kimball"], days=1)
     assert {p.stem for p in written} == METRICS
     return read_all(bench_paths.results)
 
