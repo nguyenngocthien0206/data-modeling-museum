@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "metric": "query_time",
+  "scale": "fixture",
+  "generated_at": "2026-01-05T08:00:00+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "Fixture CPU",
+      "cores": 8,
+      "ram_gb": 16.0,
+      "os": "FixtureOS",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0"
+    },
+    "settings": {
+      "threads": 4,
+      "memory_limit": "4GB",
+      "warmup_runs": 1,
+      "timed_runs": 5
+    }
+  },
+  "records": [
+    {
+      "question": "q01",
+      "model": "kimball",
+      "layer": null,
+      "status": "timed",
+      "median_ms": 12.0,
+      "min_ms": 11.0,
+      "max_ms": 13.5,
+      "runs": 5,
+      "rows": 7
+    },
+    {
+      "question": "q01",
+      "model": "3nf",
+      "layer": "core",
+      "status": "timed",
+      "median_ms": 16.0,
+      "min_ms": 15.0,
+      "max_ms": 17.5,
+      "runs": 5,
+      "rows": 7
+    },
+    {
+      "question": "q01",
+      "model": "3nf",
+      "layer": "mart",
+      "status": "timed",
+      "median_ms": 12.0,
+      "min_ms": 11.0,
+      "max_ms": 13.5,
+      "runs": 5,
+      "rows": 7
+    },
+    {
+      "question": "q02",
+      "model": "kimball",
+      "layer": null,
+      "status": "timed",
+      "median_ms": 14.0,
+      "min_ms": 13.0,
+      "max_ms": 15.5,
+      "runs": 5,
+      "rows": 7
+    },
+    {
+      "question": "q02",
+      "model": "3nf",
+      "layer": "core",
+      "status": "skipped: answer does not match the reference",
+      "median_ms": null,
+      "min_ms": null,
+      "max_ms": null,
+      "runs": 0,
+      "rows": null
+    },
+    {
+      "question": "q02",
+      "model": "3nf",
+      "layer": "mart",
+      "status": "timed",
+      "median_ms": 14.0,
+      "min_ms": 13.0,
+      "max_ms": 15.5,
+      "runs": 5,
+      "rows": 7
+    }
+  ]
+}

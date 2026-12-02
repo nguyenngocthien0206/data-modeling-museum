@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "metric": "build",
+  "scale": "fixture",
+  "generated_at": "2026-01-05T08:00:00+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "Fixture CPU",
+      "cores": 8,
+      "ram_gb": 16.0,
+      "os": "FixtureOS",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0"
+    },
+    "settings": {
+      "incremental_days": 3
+    }
+  },
+  "records": [
+    {
+      "model": "kimball",
+      "kind": "incremental",
+      "as_of": "2025-06-28",
+      "seconds": 1.2,
+      "wall_seconds": 9.2,
+      "nodes": 11,
+      "rows_changed": 500
+    },
+    {
+      "model": "kimball",
+      "kind": "incremental",
+      "as_of": "2025-06-29",
+      "seconds": 1.0,
+      "wall_seconds": 9.0,
+      "nodes": 11,
+      "rows_changed": 510
+    },
+    {
+      "model": "kimball",
+      "kind": "incremental",
+      "as_of": "2025-06-30",
+      "seconds": 1.4,
+      "wall_seconds": 9.4,
+      "nodes": 11,
+      "rows_changed": 520
+    },
+    {
+      "model": "3nf",
+      "kind": "incremental",
+      "as_of": "2025-06-28",
+      "seconds": 2.5,
+      "wall_seconds": 10.5,
+      "nodes": 11,
+      "rows_changed": 500
+    },
+    {
+      "model": "3nf",
+      "kind": "incremental",
+      "as_of": "2025-06-29",
+      "seconds": 2.1,
+      "wall_seconds": 10.1,
+      "nodes": 11,
+      "rows_changed": 510
+    },
+    {
+      "model": "3nf",
+      "kind": "incremental",
+      "as_of": "2025-06-30",
+      "seconds": 2.0,
+      "wall_seconds": 10.0,
+      "nodes": 11,
+      "rows_changed": 520
+    },
+    {
+      "model": "staging",
+      "kind": "full",
+      "as_of": null,
+      "seconds": 2.4,
+      "wall_seconds": 10.0,
+      "nodes": 30,
+      "rows_changed": null
+    },
+    {
+      "model": "kimball",
+      "kind": "full",
+      "as_of": null,
+      "seconds": 6.3,
+      "wall_seconds": 14.7,
+      "nodes": 11,
+      "rows_changed": null
+    },
+    {
+      "model": "3nf",
+      "kind": "full",
+      "as_of": null,
+      "seconds": 9.8,
+      "wall_seconds": 18.1,
+      "nodes": 24,
+      "rows_changed": null
+    }
+  ]
+}

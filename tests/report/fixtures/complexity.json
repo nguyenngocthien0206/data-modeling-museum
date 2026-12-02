@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "metric": "complexity",
+  "scale": "fixture",
+  "generated_at": "2026-01-05T08:00:00+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "Fixture CPU",
+      "cores": 8,
+      "ram_gb": 16.0,
+      "os": "FixtureOS",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0"
+    },
+    "settings": {}
+  },
+  "records": [
+    {
+      "question": "q01",
+      "model": "kimball",
+      "layer": null,
+      "file": "kimball.sql",
+      "lines": 14,
+      "joins": 1,
+      "ctes": 0,
+      "subqueries": 0,
+      "window_functions": 0,
+      "tables": 2
+    },
+    {
+      "question": "q01",
+      "model": "3nf",
+      "layer": "core",
+      "file": "3nf__core.sql",
+      "lines": 22,
+      "joins": 3,
+      "ctes": 0,
+      "subqueries": 0,
+      "window_functions": 0,
+      "tables": 4
+    },
+    {
+      "question": "q01",
+      "model": "3nf",
+      "layer": "mart",
+      "file": "3nf__mart.sql",
+      "lines": 14,
+      "joins": 1,
+      "ctes": 0,
+      "subqueries": 0,
+      "window_functions": 0,
+      "tables": 2
+    },
+    {
+      "question": "q02",
+      "model": "kimball",
+      "layer": null,
+      "file": "kimball.sql",
+      "lines": 18,
+      "joins": 2,
+      "ctes": 1,
+      "subqueries": 0,
+      "window_functions": 1,
+      "tables": 3
+    },
+    {
+      "question": "q02",
+      "model": "3nf",
+      "layer": "core",
+      "file": "3nf__core.sql",
+      "lines": 26,
+      "joins": 4,
+      "ctes": 1,
+      "subqueries": 0,
+      "window_functions": 1,
+      "tables": 5
+    },
+    {
+      "question": "q02",
+      "model": "3nf",
+      "layer": "mart",
+      "file": "3nf__mart.sql",
+      "lines": 18,
+      "joins": 2,
+      "ctes": 1,
+      "subqueries": 0,
+      "window_functions": 1,
+      "tables": 3
+    }
+  ]
+}
