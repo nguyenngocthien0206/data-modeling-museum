@@ -174,12 +174,16 @@ Presentation: a dimensional data mart derived from the EDW, as the CIF prescribe
 
 Core and presentation are the same star schema.
 
-- Dimensions: `dim_date`, `dim_store` (SCD2), `dim_product` (SCD2 on list price and descriptive attributes), `dim_customer` (SCD2 on tier and address), `dim_geography` (SCD2), `dim_channel`, `dim_employee` (SCD2 on home store), `dim_promotion`.
+- Dimensions: `dim_date`, `dim_store` (SCD2), `dim_product` (SCD2 on list price and descriptive attributes), `dim_customer` (SCD2 on tier and address, type 1 on personal attributes), `dim_geography` (SCD2, ward grain, flattened into store and customer), `dim_channel`, `dim_employee` (SCD2 on role, home store and employment dates), `dim_promotion`.
+- Surrogate keys are deterministic (natural id times 1000 plus the version number), so a full refresh and an incremental run assign the same keys; recorded as a deviation in the Kimball checklist.
 - SCD2 is built from staging versions with window functions (`valid_from`, `valid_to`, `is_current`), as incremental models. dbt snapshots are not used, see ADR-0001.
 - Facts: `fct_sales_line` at order line grain, with order-level discount allocated to lines (proportional, largest remainder rounding so totals stay exact), and `fct_shift` at shift grain.
 - Order to promotion is many-to-many: a promotion group key on the fact and `bridge_promotion_group` with a weighting factor, following the multivalued dimension pattern in the Toolkit.
 - Guest orders point to an unknown member row in `dim_customer`.
-- Late-arriving facts are matched to the dimension version in effect at `ordered_at`. Corrections replace the affected fact rows through incremental delete and insert.
+- Facts point to the dimension version in effect at the event time through an ASOF join, so late-arriving facts get the right version. A sale or shift on an employee's hiring day can come before the HR row is written; such early facts take the employee's first version.
+- As-is reporting uses type 7: the facts also carry durable natural keys (`customer_id`, `store_id`, `product_id`, `employee_id`) that join to the current dimension rows.
+- Promotion weights are each promotion's share of the order's discount, so groups rarely repeat and the group key is in practice the order id; group -1 is "no promotion".
+- Corrections replace the affected fact rows through incremental delete and insert by order.
 
 ### 6.3 `data_vault`: Data Vault 2.0
 
@@ -429,8 +433,8 @@ Commands (the CLI is the real entry point; the Makefile wraps it for convenience
 | Command | Does |
 |---|---|
 | `uv run museum generate --scale small` | Generate landing data |
-| `uv run museum build --model kimball` | Build one model (or all) |
-| `uv run museum verify` | Run all questions on all models and compare with oracles |
+| `uv run museum build --model kimball` | Build one model (or all); the staging views are recreated first, so a model and its staging share the same `--as-of` date |
+| `uv run museum verify` | Run every answer file of every question against its model and print a pass/fail matrix (`--model`, `--question` narrow it down) |
 | `uv run museum bench` | Run complexity, timing, build, storage and code metrics |
 | `uv run museum challenge run <id>` | Run one challenge on all models |
 | `uv run museum challenge diff <id> <model>` | Print one model's logical diff for a challenge |
