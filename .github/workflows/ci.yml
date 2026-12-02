@@ -34,8 +34,16 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
-      - name: Generate, build every model, verify every answer
+      - name: Generate, build, verify, bench and report
         run: uv run museum all --scale small
+
+      - name: Keep the small-scale results and charts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-small
+          path: data/small/results/
+          if-no-files-found: ignore
 
   fairness-guards:
     runs-on: ubuntu-latest
