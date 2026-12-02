@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "metric": "storage",
+  "scale": "fixture",
+  "generated_at": "2026-01-05T08:00:00+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "Fixture CPU",
+      "cores": 8,
+      "ram_gb": 16.0,
+      "os": "FixtureOS",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0"
+    },
+    "settings": {}
+  },
+  "records": [
+    {
+      "model": "kimball",
+      "file_bytes": 25480000,
+      "layers": [
+        {
+          "layer": null,
+          "tables": 11,
+          "rows": 226988
+        }
+      ]
+    },
+    {
+      "model": "3nf",
+      "file_bytes": 41000000,
+      "layers": [
+        {
+          "layer": "core",
+          "tables": 15,
+          "rows": 400000
+        },
+        {
+          "layer": "mart",
+          "tables": 11,
+          "rows": 226988
+        }
+      ]
+    }
+  ]
+}

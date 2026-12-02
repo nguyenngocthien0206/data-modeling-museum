@@ -21,15 +21,24 @@ def test_help_lists_every_command(capsys):
     "argv",
     [
         ["build", "--model", "obt"],
-        ["bench"],
+        ["bench", "--model", "obt"],
         ["challenge", "run", "n1_1_admin_merger"],
         ["challenge", "diff", "n1_1_admin_merger", "obt"],
-        ["report"],
     ],
 )
 def test_stubs_exit_not_implemented(argv, capsys):
     assert cli.main(argv) == cli.NOT_IMPLEMENTED
     assert "not implemented yet" in capsys.readouterr().err
+
+
+def test_report_without_results_fails(tmp_path, capsys):
+    assert cli.main(["report", "--data-dir", str(tmp_path)]) == 1
+    assert "run `museum bench` first" in capsys.readouterr().err
+
+
+def test_bench_rejects_an_unknown_metric(tmp_path, capsys):
+    assert cli.main(["bench", "--only", "speed", "--data-dir", str(tmp_path)]) == 1
+    assert "unknown metrics" in capsys.readouterr().err
 
 
 def test_unknown_model_is_rejected():

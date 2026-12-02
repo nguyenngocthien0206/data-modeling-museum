@@ -39,6 +39,15 @@ class Paths:
         root = Path(data_dir) / scale
         return cls(landing=root / "landing", warehouse=Path(warehouse or root / "warehouse"))
 
+    @property
+    def results(self) -> Path:
+        """Where `museum bench` writes JSON and `museum report` writes tables and charts."""
+        return self.warehouse.parent / "results"
+
+    @property
+    def dbt_target(self) -> Path:
+        return self.warehouse / ".dbt" / "target"
+
     def database(self, model: str) -> Path:
         return self.warehouse / f"{DATABASES[model]}.duckdb"
 
@@ -47,8 +56,8 @@ class BuildError(RuntimeError):
     """dbt reported a failure."""
 
 
-def run_dbt(command: list[str], paths: Paths, as_of: date | None = None) -> None:
-    """Run dbt in its own process.
+def run_dbt(command: list[str], paths: Paths, as_of: date | None = None) -> dict:
+    """Run dbt in its own process and return its `run_results.json`.
 
     dbt-duckdb keeps its DuckDB connection open for the life of the process, so running it
     in-process would lock the files against anyone reading them afterwards (tests, the
@@ -63,7 +72,7 @@ def run_dbt(command: list[str], paths: Paths, as_of: date | None = None) -> None
         "MUSEUM_WAREHOUSE_DIR": paths.warehouse.resolve().as_posix(),
         "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
     }
-    dbt_dir = paths.warehouse / ".dbt"
+    dbt_dir = paths.dbt_target.parent
     variables = {"as_of_load_date": as_of.isoformat() if as_of else None}
     args = [
         sys.executable,
@@ -86,6 +95,8 @@ def run_dbt(command: list[str], paths: Paths, as_of: date | None = None) -> None
     if completed.returncode != 0:
         log = dbt_dir / "logs" / "dbt.log"
         raise BuildError(f"dbt {' '.join(command)} failed (exit {completed.returncode}); see {log}")
+    results = dbt_dir / "target" / "run_results.json"
+    return json.loads(results.read_text(encoding="utf-8")) if results.exists() else {}
 
 
 def build(
