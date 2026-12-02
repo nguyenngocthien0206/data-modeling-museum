@@ -1,0 +1,2 @@
+-- PIT: personal data, membership and the active ward of each member, as of every load date on which one of them changed.
+{{ dv_pit('hub_customer', 'customer_hk', [{'model': 'sat_customer_pii', 'alias': 'pii', 'key': 'customer_hk', 'pointer': 'customer_hk'}, {'model': 'sat_customer_membership', 'alias': 'membership', 'key': 'customer_hk', 'pointer': 'customer_hk'}, {'model': 'eff_sat_customer_ward', 'alias': 'ward', 'key': 'customer_hk', 'pointer': 'customer_ward_hk', 'where': 'is_active'}]) }}
