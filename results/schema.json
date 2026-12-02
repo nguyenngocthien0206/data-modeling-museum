@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "results/schema.json",
+  "title": "museum results file",
+  "description": "One JSON file per metric, written by `museum bench` and read by `museum report`. Records are raw measurements per question, model and layer. No field combines two metrics, and there is no score.",
+  "type": "object",
+  "required": ["schema_version", "metric", "scale", "generated_at", "environment", "records"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "metric": {
+      "enum": ["complexity", "code_size", "correctness", "query_time", "build", "storage"]
+    },
+    "scale": {"enum": ["small", "medium", "large", "fixture"]},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "environment": {"$ref": "#/$defs/environment"},
+    "records": {"type": "array"}
+  },
+  "allOf": [
+    {"if": {"properties": {"metric": {"const": "complexity"}}},
+     "then": {"properties": {"records": {"items": {"$ref": "#/$defs/complexity"}}}}},
+    {"if": {"properties": {"metric": {"const": "code_size"}}},
+     "then": {"properties": {"records": {"items": {"$ref": "#/$defs/code_size"}}}}},
+    {"if": {"properties": {"metric": {"const": "correctness"}}},
+     "then": {"properties": {"records": {"items": {"$ref": "#/$defs/correctness"}}}}},
+    {"if": {"properties": {"metric": {"const": "query_time"}}},
+     "then": {"properties": {"records": {"items": {"$ref": "#/$defs/query_time"}}}}},
+    {"if": {"properties": {"metric": {"const": "build"}}},
+     "then": {"properties": {"records": {"items": {"$ref": "#/$defs/build"}}}}},
+    {"if": {"properties": {"metric": {"const": "storage"}}},
+     "then": {"properties": {"records": {"items": {"$ref": "#/$defs/storage"}}}}}
+  ],
+  "$defs": {
+    "environment": {
+      "type": "object",
+      "required": ["machine", "versions", "settings"],
+      "properties": {
+        "machine": {
+          "type": "object",
+          "required": ["cpu", "cores", "ram_gb", "os", "python"]
+        },
+        "versions": {"type": "object", "description": "Package name to installed version."},
+        "settings": {"type": "object", "description": "Run settings such as threads, memory_limit, runs."}
+      }
+    },
+    "complexity": {
+      "description": "One answer file, parsed with the DuckDB dialect and pretty-printed by sqlglot.",
+      "type": "object",
+      "required": ["question", "model", "layer", "lines", "joins", "ctes", "subqueries", "window_functions", "tables"],
+      "properties": {
+        "layer": {"type": ["string", "null"], "description": "core, mart, or null when the model has one layer."},
+        "lines": {"type": "integer", "description": "Lines after pretty-printing, comments dropped."}
+      }
+    },
+    "code_size": {
+      "type": "object",
+      "required": ["model", "dbt_models", "files", "handwritten_sql", "handwritten_yaml", "handwritten_macros", "framework_lines", "compiled_lines"],
+      "properties": {
+        "compiled_lines": {"type": ["integer", "null"], "description": "Null when the model has not been compiled yet."}
+      }
+    },
+    "correctness": {
+      "type": "object",
+      "required": ["question", "model", "layer", "ok", "problems"]
+    },
+    "query_time": {
+      "description": "Timed only when the answer matches the reference; otherwise status is skipped and the times are null.",
+      "type": "object",
+      "required": ["question", "model", "layer", "status", "median_ms", "min_ms", "max_ms", "runs", "rows"]
+    },
+    "build": {
+      "description": "kind full: one dbt run with --full-refresh (staging is its own record). kind incremental: one daily run, after a full build up to the day before.",
+      "type": "object",
+      "required": ["model", "kind", "as_of", "seconds", "wall_seconds", "nodes", "rows_changed"],
+      "properties": {
+        "kind": {"enum": ["full", "incremental"]},
+        "seconds": {"type": "number", "description": "dbt's own elapsed time for the run."},
+        "wall_seconds": {"type": "number", "description": "Including Python start-up and dbt parsing."},
+        "rows_changed": {"type": ["integer", "null"], "description": "Rows new or different after the run, over every table of the model. Null for full builds."}
+      }
+    },
+    "storage": {
+      "description": "After CHECKPOINT. The file holds every layer of the model.",
+      "type": "object",
+      "required": ["model", "file_bytes", "layers"],
+      "properties": {
+        "layers": {
+          "type": "array",
+          "items": {"type": "object", "required": ["layer", "tables", "rows"]}
+        }
+      }
+    }
+  }
+}
