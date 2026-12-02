@@ -82,7 +82,7 @@ select
     s.store_key,
     coalesce(c.customer_key, -1) as customer_key,
     p.product_key,
-    coalesce(e.employee_key, e_first.employee_key) as employee_key,
+    e.employee_key,
     ch.channel_key,
     case when a.has_promotion then a.order_id else -1 end as promotion_group_key,
     a.store_id,
@@ -105,8 +105,4 @@ asof left join {{ ref('dim_product') }} as p
     on p.product_id = a.product_id and a.ordered_at >= p.valid_from
 asof left join {{ ref('dim_employee') }} as e
     on e.employee_id = a.cashier_employee_id and a.ordered_at >= e.valid_from
--- A new hire can ring up sales from 06:00 on the hiring day, before the HR row is written
--- later that day: such early facts take the employee's first version.
-left join {{ ref('dim_employee') }} as e_first
-    on e_first.employee_id = a.cashier_employee_id and e_first.version_number = 1
 inner join {{ ref('dim_channel') }} as ch on ch.channel_code = a.channel_code

@@ -51,18 +51,13 @@ def test_fact_grain_matches_staging_lines(small_kimball):
 
 @pytest.mark.parametrize("entity", sorted(SCD2))
 def test_facts_point_to_the_version_in_effect(small_kimball, entity):
-    """As-was: each sale joins the version valid at the order time, late sales included.
-
-    The only exception is the early-fact rule: a sale rung up before the employee's first
-    HR row exists takes that first version.
-    """
+    """As-was: each sale joins the version valid at the order time, late sales included."""
     sql = f"""
         select count(*)
         from kimball.fct_sales_line as f
         join kimball.dim_{entity} as d on d.{entity}_key = f.{entity}_key
         where f.{entity}_key <> -1
-          and not (f.ordered_at >= d.valid_from and f.ordered_at < d.valid_to)
-          and not (f.ordered_at < d.valid_from and d.version_number = 1)"""
+          and not (f.ordered_at >= d.valid_from and f.ordered_at < d.valid_to)"""
     with attach(small_kimball, "kimball") as con:
         assert scalar(con, sql) == 0
 

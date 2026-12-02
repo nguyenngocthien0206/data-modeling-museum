@@ -14,7 +14,7 @@ select
     sh.shift_id,
     cast(strftime(sh.shift_start, '%Y%m%d') as integer) as date_key,
     s.store_key,
-    coalesce(e.employee_key, e_first.employee_key) as employee_key,
+    e.employee_key,
     sh.store_id,
     sh.employee_id,
     sh.shift_start,
@@ -26,7 +26,3 @@ asof left join {{ ref('dim_store') }} as s
     on s.store_id = sh.store_id and sh.shift_start >= s.valid_from
 asof left join {{ ref('dim_employee') }} as e
     on e.employee_id = sh.employee_id and sh.shift_start >= e.valid_from
--- Same early-fact rule as the sales fact: a shift on the hiring day can start before the
--- HR row is written, and takes the employee's first version.
-left join {{ ref('dim_employee') }} as e_first
-    on e_first.employee_id = sh.employee_id and e_first.version_number = 1

@@ -16,7 +16,7 @@ def test_answer_files_are_discovered():
 
 def test_kimball_answers_match_the_reference(small_kimball):
     verdicts = verify(small_kimball, model="kimball")
-    assert {v.question.id for v in verdicts} >= {"q01", "q08"}
+    assert sorted(v.question.id for v in verdicts) == [f"q{i:02d}" for i in range(1, 11)]
     for verdict in verdicts:
         assert verdict.comparison.ok, verdict.comparison.report()
 

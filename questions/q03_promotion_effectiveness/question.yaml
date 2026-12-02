@@ -1,0 +1,21 @@
+id: q03
+title: Effectiveness of each promotion when orders stack several
+description: >
+  For every promotion: how many orders used it, how much discount it gave, and how much
+  those orders were worth. One order can carry two or three promotions, so a naive join
+  counts the same order and the same revenue several times. A check row for all promoted
+  orders together makes double counting visible.
+grain: one row per promotion applied to at least one completed order, plus one check row
+keys: [promotion_id]
+columns:
+  promotion_id: promotion key from the source, or -1 for the check row covering every promoted order (integer)
+  orders_applied: distinct completed orders carrying the promotion (integer)
+  total_discount: discount given by this promotion on those orders, in VND (integer)
+  gross_revenue: full gross line amount of those orders, in VND (integer)
+  net_revenue: full net amount of those orders (gross minus all their discounts), in VND (integer)
+rules:
+  - Use the final version of every order, line and order promotion (the newest extract wins).
+  - Count completed orders only.
+  - An order-promotion row counts as applied even if a correction brought its discount to zero.
+  - gross_revenue and net_revenue are those of the whole order, so an order with two promotions appears in both promotions' rows (an impact view), but only once in the check row.
+  - The check row (promotion_id -1) counts each promoted order once and sums every discount once; it must equal the true totals.

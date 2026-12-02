@@ -47,6 +47,9 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument(
         "--as-of", type=date.fromisoformat, default=None, help="hide extracts after this date"
     )
+    build.add_argument(
+        "--full-refresh", action="store_true", help="rebuild incremental models from scratch"
+    )
 
     verify = commands.add_parser("verify", help="check every model against the reference answers")
     _add_scale(verify)
@@ -95,7 +98,7 @@ def run_build(args: argparse.Namespace) -> int:
 
     paths = Paths.for_scale(args.data_dir, args.scale)
     try:
-        built = build(args.model, paths, as_of=args.as_of)
+        built = build(args.model, paths, as_of=args.as_of, full_refresh=args.full_refresh)
     except NotImplementedError as error:
         print(f"museum build: {error}", file=sys.stderr)
         return NOT_IMPLEMENTED

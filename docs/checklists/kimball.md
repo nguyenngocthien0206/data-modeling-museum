@@ -30,7 +30,7 @@ See [README.md](README.md) for how statuses work.
 | ID | Item | Source | Status | Notes |
 |---|---|---|---|---|
 | K12 | The SCD technique is chosen per attribute and documented (type 1 or type 2, and why) | Ch. 2 (Slowly Changing Dimension Techniques); Ch. 5 | done | Customer: type 2 on tier and address, type 1 on name, phone, email, birth date, gender. Product, store, employee: type 2 on every tracked attribute (employee name type 1). Channel and promotion: type 1. Rationale in model headers and ADR-0001. |
-| K13 | Type 2 rows carry effective date, expiration date and a current row indicator | Ch. 5 (Type 2: Add New Row) | done | `valid_from`, `valid_to` (9999-12-31 when open), `is_current`, `version_number`; checked by the `kimball_scd2_intervals` test. |
+| K13 | Type 2 rows carry effective date, expiration date and a current row indicator | Ch. 5 (Type 2: Add New Row) | done | `valid_from` (1900-01-01 for a key's first version, the change time after that), `valid_to` (9999-12-31 when open), `is_current`, `version_number`; checked by the `kimball_scd2_intervals` test. |
 | K14 | Each fact row points to the dimension version in effect when the event happened | Ch. 5; Ch. 19 (surrogate key pipeline) | done | ASOF join on the order or shift time; tested on every fact row, late facts included. |
 | K15 | As-is reporting works next to as-was: current values reachable through type 1 columns on the type 2 row or a durable key (type 6 or type 7), choice documented | Ch. 5 (Type 6, Type 7) | done | Type 7: the fact carries durable natural keys (`customer_id`, `store_id`, `product_id`, `employee_id`) next to the version keys, so any report can join the current row. |
 
@@ -53,7 +53,7 @@ See [README.md](README.md) for how statuses work.
 
 | ID | Item | Source | Status | Notes |
 |---|---|---|---|---|
-| K21 | Late-arriving facts get the dimension version valid at event time, not the current one | Ch. 2 (Late Arriving Facts); Ch. 19 (late arriving data handler) | deviation | Late facts get the version valid at the order time (tested). Additional early-fact rule: a new hire can work from 06:00 on the hiring day, before the HR row is written later that day; such facts take the employee's first version (79 rows on small). |
+| K21 | Late-arriving facts get the dimension version valid at event time, not the current one | Ch. 2 (Late Arriving Facts); Ch. 19 (late arriving data handler) | done | Late facts get the version valid at the order time (tested on every fact row). The first version of each key is valid from the beginning of time, so facts that predate the first extracted row (a member who joined years ago, a new hire's shift before HR wrote the row) still find a version. |
 | K22 | Corrections to facts follow one documented rule (replace the rows, or add adjustment rows) | Ch. 19 (fact table loading) | done | Corrections replace the fact rows of the corrected order (incremental delete and insert by order), so the fact always shows the final version; no adjustment rows. |
 | K23 | Every model, column, grain and SCD type is documented in YAML | Ch. 19 (metadata) | deviation | Every model is described in `_kimball.yml` with its grain and SCD types, and every key column is tested; non-key columns are not described one by one yet. |
 

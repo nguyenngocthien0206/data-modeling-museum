@@ -1,0 +1,18 @@
+id: q10
+title: Top 10 product pairs bought together, per quarter
+description: >
+  Which products go together in the same order? For each quarter, the ten pairs of
+  products that appear together in the most completed orders. It needs the order lines
+  joined to themselves, which tests how each model handles line grain.
+grain: one row per quarter and rank from 1 to 10
+keys: [quarter_start, pair_rank]
+columns:
+  quarter_start: first day of the calendar quarter of the order time (date)
+  pair_rank: 1 to 10 within the quarter (integer)
+  product_a: the smaller product key of the pair (integer)
+  product_b: the larger product key of the pair (integer)
+  orders_together: completed orders containing both products (integer)
+rules:
+  - Use the final version of every order and line; completed orders only; quarters come from ordered_at.
+  - A pair is unordered and counted once per order (product_a < product_b).
+  - Rank by orders_together descending, then product_a ascending, then product_b ascending, so ties are deterministic.

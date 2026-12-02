@@ -1,0 +1,18 @@
+id: q02
+title: Net revenue per membership tier, at order time and today
+description: >
+  How much revenue came from each membership tier? Answered twice: by the tier the member
+  had when they bought (as-was) and by the tier they hold now (as-is). The gap between the
+  two is the classic test of slowly changing dimensions.
+grain: one row per perspective and tier with at least one completed order
+keys: [perspective, tier_code]
+columns:
+  perspective: at_order (tier when the order was placed) or current (tier on the latest extract) (text)
+  tier_code: MEMBER, SILVER, GOLD, DIAMOND, or GUEST for orders without a member (text)
+  net_revenue: gross line amounts minus promotion discounts, in VND (integer)
+rules:
+  - Use the final version of every order, line and order promotion (the newest extract wins).
+  - Count completed orders only; a voided order contributes nothing.
+  - The tier at order time comes from the customer version whose updated_at is the latest one at or before ordered_at.
+  - The current tier comes from the customer's newest version.
+  - Orders without a customer go to the GUEST bucket in both perspectives, so each perspective adds up to total net revenue.

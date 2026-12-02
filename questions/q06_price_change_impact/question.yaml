@@ -1,0 +1,24 @@
+id: q06
+title: Units sold before and after each list price change
+description: >
+  When a product's list price changed, did it sell less? For every change: units sold in
+  the 14 days before and the 14 days after, and how often the till actually charged the
+  list price in effect afterwards. It needs the price that was on the menu board at the
+  moment of each sale (a point-in-time lookup), not today's price.
+grain: one row per list price change of a product
+keys: [product_id, changed_at]
+columns:
+  product_id: product key from the source (integer)
+  changed_at: updated_at of the product version that carries the new price (timestamp)
+  old_price: list price before the change, in VND (integer)
+  new_price: list price after the change, in VND (integer)
+  units_before: quantity sold in [changed_at - 14 days, changed_at) (integer)
+  units_after: quantity sold in [changed_at, changed_at + 14 days) (integer)
+  at_list_share_after: share of the lines in the after window whose unit_price equals the list price in effect at their order time; null if there are none (ratio)
+rules:
+  - A change is a product version whose list_price differs from the previous version of the same product; the first version is not a change.
+  - The list price in effect at an order is the one on the product version with the latest updated_at at or before ordered_at.
+  - Use the final version of every order and line; completed orders only; windows use ordered_at.
+  - Windows are not clipped at the end of the data, so a change near the end simply has fewer units after.
+  - at_list_share_after is compared after rounding to 6 decimals.
+ratio_decimals: 6
