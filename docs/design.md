@@ -180,7 +180,7 @@ Core and presentation are the same star schema.
 - Facts: `fct_sales_line` at order line grain, with order-level discount allocated to lines (proportional, largest remainder rounding so totals stay exact), and `fct_shift` at shift grain.
 - Order to promotion is many-to-many: a promotion group key on the fact and `bridge_promotion_group` with a weighting factor, following the multivalued dimension pattern in the Toolkit.
 - Guest orders point to an unknown member row in `dim_customer`.
-- Facts point to the dimension version in effect at the event time through an ASOF join, so late-arriving facts get the right version. A sale or shift on an employee's hiring day can come before the HR row is written; such early facts take the employee's first version.
+- Facts point to the dimension version in effect at the event time through an ASOF join, so late-arriving facts get the right version. The first version of every key is valid from the beginning of time, so facts older than the first extracted row (a member who joined before the period, a new hire's first shift before HR wrote the row) still find a version.
 - As-is reporting uses type 7: the facts also carry durable natural keys (`customer_id`, `store_id`, `product_id`, `employee_id`) that join to the current dimension rows.
 - Promotion weights are each promotion's share of the order's discount, so groups rarely repeat and the group key is in practice the order id; group -1 is "no promotion".
 - Corrections replace the affected fact rows through incremental delete and insert by order.
