@@ -1,0 +1,20 @@
+id: q09
+title: Same-store sales growth per month versus a year earlier
+description: >
+  Is the chain growing because existing stores sell more, or only because it opens new
+  ones? Compare each month with the same month a year earlier, counting only stores that
+  traded the whole of both months. It needs each store's opening and closing dates.
+grain: one row per month that has a same month a year earlier in the data and at least one comparable store
+keys: [month_start]
+columns:
+  month_start: first day of the calendar month (date)
+  comparable_stores: stores open for the whole of this month and of the same month a year earlier (integer)
+  revenue_this_year: net revenue of the comparable stores in this month, in VND (integer)
+  revenue_last_year: net revenue of the same stores in the same month a year earlier, in VND (integer)
+  growth: revenue_this_year divided by revenue_last_year, minus 1 (ratio)
+rules:
+  - Use the final version of every order, line, order promotion and store; completed orders only; months come from ordered_at.
+  - A store is open for a whole month if opened_on is on or before the first day of that month and closed_on is empty or after the last day of this month (stores never reopen).
+  - Months are those whose month a year earlier also lies inside the data (the first month of data is the month of the earliest completed order); months are not compared beyond the month of the latest completed order.
+  - growth is compared after rounding to 6 decimals.
+ratio_decimals: 6

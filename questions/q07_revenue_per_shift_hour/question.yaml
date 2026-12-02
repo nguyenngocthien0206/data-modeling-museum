@@ -1,0 +1,20 @@
+id: q07
+title: Net revenue per worked shift hour, per employee per month
+description: >
+  How productive is each employee? Revenue they rang up as cashier divided by the hours
+  they worked, month by month. Revenue and hours come from two different business
+  processes (sales and staffing), so the answer has to combine them at a common grain.
+grain: one row per employee and calendar month with at least one worked shift
+keys: [employee_id, month_start]
+columns:
+  employee_id: employee key from the source (integer)
+  month_start: first day of the calendar month (date)
+  net_revenue: net revenue of completed orders where the employee was the cashier, ordered in that month, in VND (integer)
+  worked_hours: hours of the employee's shifts starting in that month, after shift corrections (decimal)
+  revenue_per_hour: net_revenue divided by worked_hours (ratio)
+rules:
+  - Use the final version of every order, line, order promotion and shift (corrections extend shifts).
+  - Count completed orders only; revenue goes to the month of ordered_at, hours to the month of shift_start.
+  - An employee-month with shifts but no completed sale has net_revenue 0; months without shifts have no row.
+  - worked_hours and revenue_per_hour are compared after rounding to 6 decimals.
+ratio_decimals: 6
