@@ -207,8 +207,9 @@ The packages automate_dv and datavault4dbt do not support DuckDB, so the model u
 
 Nobody builds a big table straight from raw sources, so there are two layers.
 
-- Intermediate: deduplicated current rows, version histories for customer, product and store, orders with corrections applied, promotions per order.
+- Intermediate: deduplicated current rows, version histories for customer, product, store and employee, orders with corrections applied, promotions per order, corrected shifts.
 - Presentation: one wide table per business process. `obt_sales` at order line grain, with as-was and as-is attributes side by side (for example `customer_tier_at_order` and `customer_tier_current`), list price in effect, and promotions stored as `LIST<STRUCT>` so the many-to-many relation does not fan out rows. `obt_shifts` at shift grain. Any additional table is recorded and counted. See ADR-0004.
+- Order-level measures: the order discount is allocated to lines, and `is_order_first_line` marks one line per order for unnesting the promotion list. Incremental loads rewrite an order whenever the order or any entity it points to changes, because the as-is columns move.
 
 ## 7. Business questions
 

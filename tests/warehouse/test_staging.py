@@ -5,8 +5,9 @@ from datetime import date
 import duckdb
 import pytest
 
+from museum.cli import MODELS
 from museum.generator.schemas import KEYS
-from museum.warehouse import BuildError, Paths, build
+from museum.warehouse import BUILT_MODELS, BuildError, Paths, build
 
 from ..helpers import scalar
 
@@ -61,6 +62,5 @@ def test_build_refuses_a_missing_landing(tmp_path):
         build("staging", Paths.for_scale(tmp_path, "small"))
 
 
-def test_models_not_built_yet_are_reported(small_staging):
-    with pytest.raises(NotImplementedError):
-        build("obt", small_staging)
+def test_every_model_the_cli_offers_can_be_built():
+    assert set(MODELS) == set(BUILT_MODELS)

@@ -35,3 +35,6 @@ models:
       business_vault:
         +materialized: incremental
         +incremental_strategy: append
+    obt:
+      +materialized: table
+      +database: obt

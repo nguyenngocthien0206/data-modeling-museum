@@ -20,8 +20,6 @@ def test_help_lists_every_command(capsys):
 @pytest.mark.parametrize(
     "argv",
     [
-        ["build", "--model", "obt"],
-        ["bench", "--model", "obt"],
         ["challenge", "run", "n1_1_admin_merger"],
         ["challenge", "diff", "n1_1_admin_merger", "obt"],
     ],
