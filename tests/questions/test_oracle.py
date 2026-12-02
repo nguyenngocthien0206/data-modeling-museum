@@ -47,7 +47,9 @@ def test_oracle_python_imports_nothing_from_staging_or_models():
 def _referenced_tables(sql: str) -> set[str]:
     sql = re.sub(r"--[^\n]*", "", sql)
     ctes = set(re.findall(r"(\w+)\s+as\s*\(", sql, flags=re.IGNORECASE))
-    tables = set(re.findall(r"\b(?:from|join)\s+([a-z_][\w.]*)", sql, flags=re.IGNORECASE))
+    # A name followed by "(" is a table function such as range(1, 7), not a table.
+    pattern = r"\b(?:from|join)\s+([a-z_][\w.]*)\b(?!\s*\()"
+    tables = set(re.findall(pattern, sql, flags=re.IGNORECASE))
     return tables - ctes
 
 
