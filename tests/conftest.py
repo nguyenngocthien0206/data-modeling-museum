@@ -41,3 +41,20 @@ def small_staging(small_data_dir) -> Paths:
     args = ["build", "--model", "staging", "--scale", "small", "--data-dir", str(small_data_dir)]
     assert main(args) == 0
     return Paths.for_scale(small_data_dir, "small")
+
+
+@pytest.fixture(scope="session")
+def small_kimball(small_staging, small_data_dir) -> Paths:
+    """The Kimball model built (models and dbt tests) on the small profile, through the CLI."""
+    args = ["build", "--model", "kimball", "--scale", "small", "--data-dir", str(small_data_dir)]
+    assert main(args) == 0
+    return small_staging
+
+
+def attach(paths: Paths, *models: str) -> duckdb.DuckDBPyConnection:
+    """In-memory DuckDB with the given model files attached read-only, by catalog name."""
+    con = duckdb.connect()
+    for model in models:
+        database = paths.database(model)
+        con.execute(f"attach '{database.as_posix()}' as {database.stem} (read_only)")
+    return con

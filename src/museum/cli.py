@@ -51,6 +51,8 @@ def build_parser() -> argparse.ArgumentParser:
     verify = commands.add_parser("verify", help="check every model against the reference answers")
     _add_scale(verify)
     verify.add_argument("--model", choices=MODELS[1:], help="verify only this model")
+    verify.add_argument("--question", help="verify only this question id, for example q01")
+    verify.add_argument("--data-dir", type=Path, default=Path("data"), help="root of data/<scale>")
 
     bench = commands.add_parser("bench", help="run the metrics")
     _add_scale(bench)
@@ -69,6 +71,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     run_all = commands.add_parser("all", help="run everything in order")
     _add_scale(run_all)
+    run_all.add_argument("--data-dir", type=Path, default=Path("data"), help="root of data/<scale>")
 
     return parser
 
@@ -103,12 +106,41 @@ def run_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_verify(args: argparse.Namespace) -> int:
+    from museum.questions.runner import render, verify
+    from museum.warehouse import Paths
+
+    verdicts = verify(Paths.for_scale(args.data_dir, args.scale), args.model, args.question)
+    if not verdicts:
+        print("museum verify: no answers to check", file=sys.stderr)
+        return 1
+    print(render(verdicts))
+    failed = sum(not v.comparison.ok for v in verdicts)
+    print()
+    print(f"{len(verdicts) - failed} of {len(verdicts)} answers match the reference")
+    return 1 if failed else 0
+
+
+def run_all(args: argparse.Namespace) -> int:
+    """Generate, build every model that exists, verify. Stops at the first failing step."""
+    common = ["--scale", args.scale, "--data-dir", str(args.data_dir)]
+    for step in (["generate", *common], ["build", *common], ["verify", *common]):
+        code = main(step)
+        if code != 0:
+            return code
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "generate":
         return run_generate(args)
     if args.command == "build":
         return run_build(args)
+    if args.command == "verify":
+        return run_verify(args)
+    if args.command == "all":
+        return run_all(args)
     name = args.command if args.command != "challenge" else f"challenge {args.action}"
     print(f"museum {name}: not implemented yet", file=sys.stderr)
     return NOT_IMPLEMENTED

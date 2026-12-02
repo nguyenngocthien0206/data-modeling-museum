@@ -20,3 +20,6 @@ models:
     staging:
       +materialized: view
       +database: staging
+    kimball:
+      +materialized: table
+      +database: kimball

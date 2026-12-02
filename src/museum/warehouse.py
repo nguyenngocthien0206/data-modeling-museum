@@ -26,7 +26,7 @@ DATABASES = {
     "data_vault": "data_vault",
     "obt": "obt",
 }
-BUILT_MODELS = ("staging",)  # dbt folders that exist so far
+BUILT_MODELS = ("staging", "kimball")  # dbt folders that exist so far
 
 
 @dataclass(frozen=True)
@@ -81,18 +81,33 @@ def run_dbt(command: list[str], paths: Paths, as_of: date | None = None) -> None
         "--vars",
         json.dumps(variables),
     ]
+    sys.stdout.flush()  # keep our own output ahead of dbt's when stdout is a pipe
     completed = subprocess.run(args, env=env, check=False)
     if completed.returncode != 0:
         log = dbt_dir / "logs" / "dbt.log"
         raise BuildError(f"dbt {' '.join(command)} failed (exit {completed.returncode}); see {log}")
 
 
-def build(model: str | None, paths: Paths, as_of: date | None = None) -> list[str]:
-    """`dbt build` (models and tests) for one model, or for everything built so far."""
+def build(
+    model: str | None, paths: Paths, as_of: date | None = None, full_refresh: bool = False
+) -> list[str]:
+    """`dbt build` (models and tests) for one model, or for everything built so far.
+
+    Staging views are always recreated first, so a model and the staging it reads see the
+    same `as_of` date. Staging's own tests only run when staging itself is the target.
+    """
     targets = [model] if model else list(BUILT_MODELS)
     for target in targets:
         if target not in BUILT_MODELS:
             raise NotImplementedError(f"model {target!r} is not implemented yet")
-    selector = " ".join(f"path:models/{t}" for t in targets)
-    run_dbt(["build", "--select", selector], paths, as_of)
+    # Cautious: a test runs only when every model it reads is selected (or the test itself
+    # is), so building staging never drags in a model's tests that also read staging.
+    cautious = ["--indirect-selection", "cautious"]
+    staging_command = "build" if "staging" in targets else "run"
+    run_dbt([staging_command, "--select", "path:models/staging", *cautious], paths, as_of)
+    for target in (t for t in targets if t != "staging"):
+        command = ["build", "--select", f"path:models/{target} path:tests/{target}", *cautious]
+        if full_refresh:
+            command.append("--full-refresh")
+        run_dbt(command, paths, as_of)
     return targets

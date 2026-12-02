@@ -20,13 +20,11 @@ def test_help_lists_every_command(capsys):
 @pytest.mark.parametrize(
     "argv",
     [
-        ["build", "--model", "kimball"],
-        ["verify"],
+        ["build", "--model", "obt"],
         ["bench"],
         ["challenge", "run", "n1_1_admin_merger"],
         ["challenge", "diff", "n1_1_admin_merger", "obt"],
         ["report"],
-        ["all", "--scale", "small"],
     ],
 )
 def test_stubs_exit_not_implemented(argv, capsys):
