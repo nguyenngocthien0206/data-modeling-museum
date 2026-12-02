@@ -1,0 +1,111 @@
+version: 2
+
+# The dimensional data mart of the 3NF model, fed only from the EDW core (never from
+# staging). Atomic grain, no question-specific aggregates.
+
+models:
+  - name: nf_dim_date
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: nf_dim_channel
+    columns:
+      - name: channel_key
+        data_tests: [unique, not_null]
+
+  - name: nf_dim_promotion
+    columns:
+      - name: promotion_key
+        data_tests: [unique, not_null]
+
+  - name: nf_dim_store
+    data_tests:
+      - edw_history_intervals:
+          arguments: {key: store_id, from_column: valid_from, to_column: valid_to}
+    columns:
+      - name: store_key
+        data_tests: [unique, not_null]
+      - name: province_name
+        data_tests: [not_null]
+
+  - name: nf_dim_product
+    data_tests:
+      - edw_history_intervals:
+          arguments: {key: product_id, from_column: valid_from, to_column: valid_to}
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+
+  - name: nf_dim_employee
+    data_tests:
+      - edw_history_intervals:
+          arguments: {key: employee_id, from_column: valid_from, to_column: valid_to}
+    columns:
+      - name: employee_key
+        data_tests: [unique, not_null]
+
+  - name: nf_dim_customer
+    data_tests:
+      - edw_history_intervals:
+          arguments: {key: customer_id, from_column: valid_from, to_column: valid_to}
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+      - name: tier_code
+        data_tests: [not_null]
+
+  - name: nf_bridge_promotion_group
+    data_tests:
+      - unique_key: {arguments: {columns: [promotion_group_key, promotion_key]}}
+    columns:
+      - name: promotion_key
+        data_tests:
+          - relationships: {arguments: {to: ref('nf_dim_promotion'), field: promotion_key}}
+
+  - name: nf_fct_sales_line
+    data_tests:
+      - unique_key: {arguments: {columns: [order_id, line_no]}}
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('nf_dim_date'), field: date_key}}
+      - name: store_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('nf_dim_store'), field: store_key}}
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('nf_dim_customer'), field: customer_key}}
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('nf_dim_product'), field: product_key}}
+      - name: employee_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('nf_dim_employee'), field: employee_key}}
+      - name: channel_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('nf_dim_channel'), field: channel_key}}
+      - name: promotion_group_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('nf_bridge_promotion_group'), field: promotion_group_key}
+
+  - name: nf_fct_shift
+    columns:
+      - name: shift_id
+        data_tests: [unique, not_null]
+      - name: store_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('nf_dim_store'), field: store_key}}
+      - name: employee_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('nf_dim_employee'), field: employee_key}}
