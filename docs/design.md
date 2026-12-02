@@ -196,9 +196,10 @@ Core: raw vault plus a thin business vault.
 - Satellites split by rate of change and sensitivity: `sat_customer_pii` (name, phone, email, birth date, address line) separate from `sat_customer_membership` (tier). Product descriptive attributes separate from `sat_product_price`.
 - Effectivity satellites for driving-key relationships (customer to ward, store to ward).
 - Hash keys are MD5 over trimmed, upper-cased, delimited business keys. `load_date` comes from `_load_date`, `record_source` from the source table. Hash diffs detect changes, so a multi-version initial load and a daily load use the same code.
-- Business vault: PIT tables for customer, product and store; a bridge over order lines.
+- Business vault: PIT tables for customer, product and store; a bridge over order lines. A PIT has one row per hub key per load date on which one of its satellites changed, not one per calendar day (a daily grid would be about 219 million rows for customers at the large scale); look-ups between change days take the latest snapshot at or before the date (ADR-0003).
+- Every raw vault and business vault structure is insert-only (append). Satellites carry `updated_at` as delivered, unhashed; intervals for as-was answers are derived from it downstream.
 
-Presentation: an information mart (star) built from PIT and bridge.
+Presentation: an information mart (star) built from PIT and bridge. Mart models are prefixed `dv_` in dbt and aliased to the usual star names inside `data_vault.duckdb`.
 
 The packages automate_dv and datavault4dbt do not support DuckDB, so the model uses a small in-repo macro library (hash key, hub, link, satellite, effectivity satellite, PIT). Its lines are counted as framework code, separately from the model itself. See ADR-0003.
 

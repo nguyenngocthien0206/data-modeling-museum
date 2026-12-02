@@ -26,7 +26,7 @@ DATABASES = {
     "data_vault": "data_vault",
     "obt": "obt",
 }
-BUILT_MODELS = ("staging", "3nf", "kimball")  # dbt folders that exist so far
+BUILT_MODELS = ("staging", "3nf", "kimball", "data_vault")  # dbt folders that exist so far
 
 
 @dataclass(frozen=True)
