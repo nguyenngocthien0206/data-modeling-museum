@@ -24,6 +24,19 @@ jobs:
       - name: Test
         run: uv run pytest
 
+  thin-slice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Generate, build every model, verify every answer
+        run: uv run museum all --scale small
+
   fairness-guards:
     runs-on: ubuntu-latest
     steps:
