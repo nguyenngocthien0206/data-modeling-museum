@@ -11,7 +11,13 @@ from museum.questions.runner import OutsideModel, answers, run_answer, verify
 
 def test_answer_files_are_discovered():
     question = load_question(QUESTIONS_DIR / "q01_weekly_store_revenue")
-    assert [a.label for a in answers(question)] == ["3nf core", "3nf mart", "kimball"]
+    assert [a.label for a in answers(question)] == [
+        "3nf core",
+        "3nf mart",
+        "data_vault core",
+        "data_vault mart",
+        "kimball",
+    ]
 
 
 def test_kimball_answers_match_the_reference(small_kimball):
@@ -29,6 +35,13 @@ def test_3nf_answers_match_the_reference_on_both_layers(small_3nf):
         assert verdict.comparison.ok, f"{verdict.answer.label}: {verdict.comparison.report()}"
 
 
+def test_data_vault_answers_match_the_reference_on_both_layers(small_data_vault):
+    verdicts = verify(small_data_vault, model="data_vault")
+    assert len(verdicts) == 20
+    for verdict in verdicts:
+        assert verdict.comparison.ok, f"{verdict.answer.label}: {verdict.comparison.report()}"
+
+
 def test_an_answer_cannot_read_outside_its_model(small_kimball, tmp_path):
     folder = tmp_path / "q98_outside"
     shutil.copytree(QUESTIONS_DIR / "q01_weekly_store_revenue", folder)
@@ -42,8 +55,8 @@ def test_an_answer_cannot_read_outside_its_model(small_kimball, tmp_path):
         run_answer(next(a for a in answers(question) if a.model == "kimball"), small_kimball)
 
 
-def test_verify_command(small_kimball, small_3nf, small_data_dir, capsys):
+def test_verify_command(small_kimball, small_3nf, small_data_vault, small_data_dir, capsys):
     assert main(["verify", "--scale", "small", "--data-dir", str(small_data_dir)]) == 0
     out = capsys.readouterr().out
-    assert "q01 | pass | pass | pass" in out
-    assert "30 of 30 answers match the reference" in out
+    assert "q01 | pass | pass | pass | pass | pass" in out
+    assert "50 of 50 answers match the reference" in out
