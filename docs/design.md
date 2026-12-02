@@ -167,8 +167,10 @@ Core: the enterprise data warehouse (EDW), subject-oriented, integrated, time-va
 - Normalized entities with their own warehouse keys and the source business keys: `geo_province`, `geo_district`, `geo_ward`, `store`, `customer`, `product_category`, `product`, `promotion`, `employee`, `channel`, `membership_tier`.
 - Time variance through effective-dated history tables for attributes that change: `customer_tier_history`, `customer_address_history`, `product_price_history`, `store_status_history`, `employee_assignment_history`.
 - Transactions (`sales_order`, `order_line`, `order_promotion`, `shift`) are non-volatile: each landed version is kept with its load date, and the current version is flagged. Corrections are visible, never overwritten.
+- A history record opens only when one of its own attributes changes, and is effective from the business time of the change (`updated_at`), not the load date. Warehouse keys are hashes of the entity name and source key, so full and incremental builds agree without a key map (ADR-0006).
+- Derived data (order totals, allocated discounts, shift hours) is not stored in the EDW; the mart computes it.
 
-Presentation: a dimensional data mart derived from the EDW, as the CIF prescribes. It will look similar to the Kimball star. That is a finding, not a flaw: in a CIF the difference lives in the core, in build cost, and in how change propagates.
+Presentation: a dimensional data mart derived from the EDW, as the CIF prescribes. Mart models are prefixed `nf_` in dbt (model names must be unique in a project) and aliased to the usual star names (`dim_customer`, `fct_sales_line`) inside `three_nf.duckdb`. It will look similar to the Kimball star. That is a finding, not a flaw: in a CIF the difference lives in the core, in build cost, and in how change propagates.
 
 ### 6.2 `kimball`: dimensional bus
 
@@ -492,6 +494,7 @@ data/                git-ignored: landing parquet and DuckDB files per scale
 | 0003 | In-repo Data Vault macro library, since automate_dv and datavault4dbt do not support DuckDB | Data Vault macros |
 | 0004 | OBT means one wide table per business process | OBT presentation |
 | 0005 | One dbt project, one DuckDB file per model | Staging |
+| 0006 | EDW entities hold stable attributes, changing ones go to effective-dated history tables dated by business time; hashed warehouse keys | 3NF core |
 
 ### 15.2 Limitations of the experiment
 
