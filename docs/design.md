@@ -257,25 +257,30 @@ Five hidden questions are added after the models are frozen (section 12.5).
 
 Measured with sqlglot on every question file, never by hand.
 
-- The SQL is parsed with the DuckDB dialect and pretty-printed by sqlglot first, so line counts do not depend on the author's style.
+- The SQL is parsed with the DuckDB dialect and pretty-printed by sqlglot first, comments dropped, so line counts do not depend on the author's style.
 - Counted: lines, joins, CTEs, subqueries, window functions, distinct tables referenced.
+- Definitions: a join is every `JOIN` (a comma join counts too); a subquery is a query nested in an expression or a `FROM` clause, including `EXISTS` and `IN`, but not a CTE body; distinct tables leave out CTE names and table functions such as `range()`.
 - Reported per question, per model, per layer.
 
 ### 9.2 Query time
 
 - Each model's queries run in a separate process on that model's DuckDB file only.
-- `threads` and `memory_limit` are fixed and recorded.
+- `threads` (4) and `memory_limit` (4GB) are fixed and recorded.
 - One warm-up run, then five timed runs. Report median, plus min and max.
+- Only answers that match the reference are timed; the others are recorded as skipped (section 12, correct before fast). `museum bench` runs the correctness check itself and writes it as its own results file.
 - Machine spec, DuckDB version and dbt version are written into every results file.
 
 ### 9.3 Build and incremental cost
 
 - Full build: `dbt run --full-refresh` with a selector per model. Staging is timed separately.
-- Daily incremental: build up to day D-7 with `as_of_load_date`, then load the next seven days one at a time. Report median time and rows written per day. This is the real daily operating cost.
+- Daily incremental: build up to day D-7 with `as_of_load_date`, then load the next seven days one at a time. Report median time and rows changed per day. This is the real daily operating cost.
+- `dbt run`, not `dbt build`: tests are a quality gate, not part of the load. Time is dbt's own elapsed time; wall time (with Python start-up and dbt parsing) is recorded next to it.
+- Rows changed: the DuckDB adapter reports no row counts, so the model file is copied before each daily run and every table is compared with its copy afterwards. A row counts when it is new or different. Rewriting a row with identical values costs time but does not count as a change.
+- The daily runs come first and the full build last, so the other metrics see the model built from scratch on all data.
 
 ### 9.4 Storage
 
-DuckDB file size of each model after `CHECKPOINT`, with table count and row count per layer.
+DuckDB file size of each model after `CHECKPOINT`, with table count and row count per layer. A table's layer is its folder under the model in dbt (`core`, `mart`, `raw_vault`, ...); a model with one layer, like Kimball, reports a single row.
 
 ### 9.5 Code size
 
@@ -286,7 +291,14 @@ Per model:
 - Framework lines: shared macros written for the model family (the Data Vault macro library), counted separately.
 - Generated lines: compiled SQL in `target/compiled`.
 
-Hand-written lines approximate authoring effort. Compiled lines approximate what someone has to read when debugging.
+Hand-written lines approximate authoring effort. Compiled lines approximate what someone has to read when debugging. Compiled lines cover model SQL only, not the generic tests dbt compiles from YAML.
+
+### 9.6 Results files and report
+
+- `museum bench` writes one JSON per metric into `data/<scale>/results/`: `complexity`, `code_size`, `correctness`, `query_time`, `build`, `storage`. Every file follows `results/schema.json` (a versioned envelope with the machine spec, package versions and run settings, then raw records) and is checked against it when written and when read.
+- `museum report` turns them into one markdown file per axis (`correctness.md`, `consumption.md`, `production.md`), one table per measure, and four charts (joins per question, query time, full build against daily incremental, file size). A model keeps one color in every chart; a core layer is the same color with a hatch.
+- No table or chart adds two measures together, and nothing is ranked into a score (section 12.7).
+- During development results stay in `data/<scale>/results/`. Only the final full run commits `results/`.
 
 ## 10. Challenges
 
@@ -435,17 +447,17 @@ Commands (the CLI is the real entry point; the Makefile wraps it for convenience
 | `uv run museum generate --scale small` | Generate landing data |
 | `uv run museum build --model kimball` | Build one model (or all); the staging views are recreated first, so a model and its staging share the same `--as-of` date |
 | `uv run museum verify` | Run every answer file of every question against its model and print a pass/fail matrix (`--model`, `--question` narrow it down) |
-| `uv run museum bench` | Run complexity, timing, build, storage and code metrics |
+| `uv run museum bench` | Run build, storage, code, complexity and timing metrics (`--model`, `--only build,timing`, `--days`) and write JSON to `data/<scale>/results/` |
 | `uv run museum challenge run <id>` | Run one challenge on all models |
 | `uv run museum challenge diff <id> <model>` | Print one model's logical diff for a challenge |
-| `uv run museum report` | Generate `results/` tables and charts |
+| `uv run museum report` | Turn the results JSON into markdown tables and charts next to it |
 | `uv run museum all` (or `make all`) | Everything above in order |
 
 Every command that touches data takes `--scale small|medium|large` (default `small`). The Makefile also offers `make lint`, `make format` and `make test`.
 
 Fairness locks use `uv run python -m museum.fairness lock <name> <paths>` and `uv run python -m museum.fairness check` (section 11.2).
 
-CI (GitHub Actions) runs ruff, pytest, `museum all --scale small` and the fairness lock check.
+CI (GitHub Actions) runs ruff, pytest, `museum all --scale small` (generate, build, verify, bench, report, with the results kept as a workflow artifact) and the fairness lock check.
 
 ## 14. Repository layout
 
