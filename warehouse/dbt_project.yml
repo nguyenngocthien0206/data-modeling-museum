@@ -23,3 +23,6 @@ models:
     kimball:
       +materialized: table
       +database: kimball
+    3nf:
+      +materialized: table
+      +database: three_nf
