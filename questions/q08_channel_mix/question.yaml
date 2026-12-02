@@ -1,0 +1,20 @@
+id: q08
+title: Channel share of net revenue per store per month
+description: >
+  How does each store's revenue split between dine-in and takeaway, month by month? A
+  second baseline question, adding a small dimension and a ratio.
+grain: one row per store, calendar month and channel that has at least one completed order
+keys: [store_id, month_start, channel_code]
+columns:
+  store_id: store key from the source (integer)
+  month_start: first day of the calendar month of the order time, local time (date)
+  channel_code: dine_in or takeaway (text)
+  net_revenue: gross line amounts minus promotion discounts, in VND (integer)
+  revenue_share: this channel's net revenue divided by the store's net revenue that month (ratio)
+rules:
+  - Use the final version of every order, line and order promotion (the newest extract wins).
+  - Count completed orders only; a voided order contributes nothing.
+  - The month comes from ordered_at, not from the load date.
+  - A channel with no completed order in a store-month has no row (not a zero row).
+  - revenue_share is compared after rounding to 6 decimals.
+ratio_decimals: 6
