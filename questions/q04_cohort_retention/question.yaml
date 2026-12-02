@@ -1,0 +1,21 @@
+id: q04
+title: Monthly cohort retention of members
+description: >
+  Group members by the month of their first completed order. What share of each cohort
+  buys again one, two, up to six months later? It needs per-customer time logic rather
+  than a simple grouping.
+grain: one row per cohort month and months-after (1 to 6) that fits inside the data
+keys: [cohort_month, months_after]
+columns:
+  cohort_month: first day of the month of the member's first completed order (date)
+  months_after: 1 to 6 (integer)
+  cohort_size: members whose first completed order falls in the cohort month (integer)
+  active_members: cohort members with at least one completed order in the month cohort_month + months_after (integer)
+  retention: active_members divided by cohort_size (ratio)
+rules:
+  - Use the final version of every order; count completed orders only; guests are excluded.
+  - Months come from ordered_at, not from the load date.
+  - The first completed order is the earliest within the data, so members who joined before the period form their cohort in the month of their first order inside it.
+  - A row exists only if cohort_month + months_after is not after the month of the latest completed order in the data.
+  - retention is compared after rounding to 6 decimals.
+ratio_decimals: 6

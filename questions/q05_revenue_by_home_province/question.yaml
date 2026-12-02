@@ -1,0 +1,19 @@
+id: q05
+title: Net revenue per province of the member's home address, at order time and today
+description: >
+  Where do our buyers live? Answered by the province of the member's address when they
+  bought (as-was) and by the province they live in now (as-is). Members move, some across
+  provinces, so the two views differ.
+grain: one row per perspective and province with at least one completed order
+keys: [perspective, province_code]
+columns:
+  perspective: at_order (address when the order was placed) or current (address on the latest extract) (text)
+  province_code: province of the member's ward, or GUEST for orders without a member (text)
+  province_name: province name, or Guest (text)
+  net_revenue: gross line amounts minus promotion discounts, in VND (integer)
+rules:
+  - Use the final version of every order, line and order promotion (the newest extract wins).
+  - Count completed orders only.
+  - The address at order time comes from the customer version whose updated_at is the latest one at or before ordered_at; the current address from the newest version.
+  - A ward belongs to a district, a district to a province; names are the latest landed ones (the base data never renames them).
+  - Orders without a customer go to GUEST in both perspectives, so each perspective adds up to total net revenue.
