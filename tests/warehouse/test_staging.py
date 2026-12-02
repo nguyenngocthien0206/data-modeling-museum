@@ -63,4 +63,4 @@ def test_build_refuses_a_missing_landing(tmp_path):
 
 def test_models_not_built_yet_are_reported(small_staging):
     with pytest.raises(NotImplementedError):
-        build("kimball", small_staging)
+        build("obt", small_staging)
