@@ -1,4 +1,10 @@
-"""Storage per model (design 9.4): file size after CHECKPOINT, tables and rows per layer.
+"""Storage per model (design 9.4): compact size, tables and rows per layer.
+
+A DuckDB file never shrinks: blocks freed by a dropped or replaced table stay in the file
+until reused. The bench rebuilds every model several times, so the raw file size depends on
+build history. The size reported is therefore that of a compact copy (every table copied
+into a new file), which is what the model occupies after a fresh load. The raw file size and
+its free blocks are kept next to it, apart, so fragmentation stays visible.
 
 A table's layer is the folder under the model in dbt's node path (`core`, `mart`,
 `raw_vault`, ...), read from the dbt manifest; a model with one layer has layer null.
@@ -7,6 +13,8 @@ A table's layer is the folder under the model in dbt's node path (`core`, `mart`
 from __future__ import annotations
 
 import json
+import tempfile
+from pathlib import Path
 
 import duckdb
 
@@ -27,12 +35,30 @@ def layers_from_manifest(paths: Paths, model: str) -> dict[str, str | None]:
     return layers
 
 
+def compact_size(database: Path) -> int:
+    """Bytes of a fresh file holding a copy of every table of `database`."""
+    with tempfile.TemporaryDirectory() as scratch:
+        copy = Path(scratch) / "compact.duckdb"
+        with duckdb.connect() as con:
+            con.execute(f"attach '{database.as_posix()}' as source (read_only)")
+            con.execute(f"attach '{copy.as_posix()}' as compact")
+            con.execute("copy from database source to compact")
+            con.execute("checkpoint compact")
+            con.execute("detach compact")
+        return copy.stat().st_size
+
+
 def measure(model: str, paths: Paths) -> dict:
     database = paths.database(model)
     if not database.exists():
         raise FileNotFoundError(f"{database} does not exist; run `museum build` first")
     with duckdb.connect(str(database)) as con:
         con.execute("checkpoint")
+        block_size, used_blocks, free_blocks = con.execute(
+            """select block_size, used_blocks, free_blocks from pragma_database_size()
+               where database_name = ?""",
+            [DATABASES[model]],
+        ).fetchone()
         tables = con.execute(
             """select schema_name, table_name from duckdb_tables()
                where database_name = ? order by all""",
@@ -49,10 +75,12 @@ def measure(model: str, paths: Paths) -> dict:
         entry = layers.setdefault(layer, {"layer": layer, "tables": 0, "rows": 0})
         entry["tables"] += 1
         entry["rows"] += rows
-    wal = database.with_name(database.name + ".wal")
-    size = database.stat().st_size + (wal.stat().st_size if wal.exists() else 0)
     return {
         "model": model,
-        "file_bytes": size,
+        "file_bytes": compact_size(database),
+        "raw_file_bytes": database.stat().st_size,
+        "block_size": block_size,
+        "used_blocks": used_blocks,
+        "free_blocks": free_blocks,
         "layers": sorted(layers.values(), key=lambda e: e["layer"] or ""),
     }

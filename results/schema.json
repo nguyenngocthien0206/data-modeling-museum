@@ -6,7 +6,7 @@
   "type": "object",
   "required": ["schema_version", "metric", "scale", "generated_at", "environment", "records"],
   "properties": {
-    "schema_version": {"const": 1},
+    "schema_version": {"const": 2, "description": "2: storage reports a compact size plus raw file size and free blocks."},
     "metric": {
       "enum": ["complexity", "code_size", "correctness", "query_time", "build", "storage"]
     },
@@ -79,10 +79,13 @@
       }
     },
     "storage": {
-      "description": "After CHECKPOINT. The file holds every layer of the model.",
+      "description": "The file holds every layer of the model. file_bytes is the size of a compact copy (every table copied into a new file), independent of build history. The raw file and its free blocks are reported apart and never added to it.",
       "type": "object",
-      "required": ["model", "file_bytes", "layers"],
+      "required": ["model", "file_bytes", "raw_file_bytes", "block_size", "used_blocks", "free_blocks", "layers"],
       "properties": {
+        "file_bytes": {"type": "integer", "description": "Compact size: a fresh file holding a copy of every table."},
+        "raw_file_bytes": {"type": "integer", "description": "The model file as the builds left it, free blocks included."},
+        "free_blocks": {"type": "integer", "description": "Blocks in the raw file freed by earlier builds and not yet reused."},
         "layers": {
           "type": "array",
           "items": {"type": "object", "required": ["layer", "tables", "rows"]}
