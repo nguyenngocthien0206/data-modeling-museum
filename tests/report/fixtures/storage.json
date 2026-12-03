@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "metric": "storage",
   "scale": "fixture",
   "generated_at": "2026-01-05T08:00:00+00:00",
@@ -23,6 +23,10 @@
     {
       "model": "kimball",
       "file_bytes": 25480000,
+      "raw_file_bytes": 42000000,
+      "block_size": 262144,
+      "used_blocks": 94,
+      "free_blocks": 59,
       "layers": [
         {
           "layer": null,
@@ -34,6 +38,10 @@
     {
       "model": "3nf",
       "file_bytes": 41000000,
+      "raw_file_bytes": 64000000,
+      "block_size": 262144,
+      "used_blocks": 240,
+      "free_blocks": 96,
       "layers": [
         {
           "layer": "core",

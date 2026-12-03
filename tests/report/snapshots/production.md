@@ -31,16 +31,16 @@ A full build up to a few days before the last extract, then one run per day. Row
 
 ## Storage
 
-DuckDB file size after `CHECKPOINT`; one file per model holds all its layers.
+One DuckDB file per model holds all its layers. The size is that of a compact copy (every table copied into a new file), so it does not depend on how many times the model was rebuilt. The raw file and its free blocks, left behind by earlier builds, are shown apart for fragmentation.
 
 _Measured 2026-01-05T08:00:00+00:00._
 
 ### File size
 
-| Model | MiB |
-|---|---|
-| 3nf | 39.1 |
-| kimball | 24.3 |
+| Model | MiB (compact) | Raw file MiB | Free blocks |
+|---|---|---|---|
+| 3nf | 39.1 | 61.0 | 96 of 336 |
+| kimball | 24.3 | 40.1 | 59 of 153 |
 
 ### Tables and rows per layer
 
