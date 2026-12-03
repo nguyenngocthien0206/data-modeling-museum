@@ -217,15 +217,23 @@ def production_md(documents: dict) -> str | None:
                     ]
                 )
         files = [
-            [r["model"], _number(r["file_bytes"] / 2**20, 1)]
+            [
+                r["model"],
+                _number(r["file_bytes"] / 2**20, 1),
+                _number(r["raw_file_bytes"] / 2**20, 1),
+                f"{r['free_blocks']:,} of {r['used_blocks'] + r['free_blocks']:,}",
+            ]
             for r in sorted(store["records"], key=lambda r: _sort_key(r["model"]))
         ]
         parts += [
             "## Storage",
-            "DuckDB file size after `CHECKPOINT`; one file per model holds all its layers.",
+            "One DuckDB file per model holds all its layers. The size is that of a compact "
+            "copy (every table copied into a new file), so it does not depend on how many "
+            "times the model was rebuilt. The raw file and its free blocks, left behind by "
+            "earlier builds, are shown apart for fragmentation.",
             _run(store),
             "### File size",
-            table(["Model", "MiB"], files),
+            table(["Model", "MiB (compact)", "Raw file MiB", "Free blocks"], files),
             "### Tables and rows per layer",
             table(["Model", "Layer", "Tables", "Rows"], rows),
             "![File size per model](storage.png)",

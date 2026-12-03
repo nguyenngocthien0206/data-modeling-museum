@@ -155,7 +155,7 @@ def storage_chart(records: list[dict], path: Path) -> Path:
         color=[color(m) for m in models],
         edgecolor="white",
     )
-    _style(ax, "DuckDB file size per model", "MiB")
+    _style(ax, "Compact file size per model", "MiB")
     return _save(fig, path)
 
 
