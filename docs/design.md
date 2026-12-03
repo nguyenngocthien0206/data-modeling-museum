@@ -284,7 +284,10 @@ Measured with sqlglot on every question file, never by hand.
 
 ### 9.4 Storage
 
-DuckDB file size of each model after `CHECKPOINT`, with table count and row count per layer. A table's layer is its folder under the model in dbt (`core`, `mart`, `raw_vault`, ...); a model with one layer, like Kimball, reports a single row.
+Size of each model's DuckDB file, with table count and row count per layer. A table's layer is its folder under the model in dbt (`core`, `mart`, `raw_vault`, ...); a model with one layer, like Kimball, reports a single row.
+
+- A DuckDB file never shrinks: blocks freed by a dropped or replaced table stay in the file until reused, and the bench rebuilds every model several times. The size reported is therefore that of a compact copy (every table copied into a new file with `COPY FROM DATABASE`), which is what the model occupies after a fresh load, whatever its build history.
+- The raw file size, its used and free blocks are recorded next to it, apart, so fragmentation from daily rebuilds stays visible. They are never added to the compact size.
 
 ### 9.5 Code size
 
