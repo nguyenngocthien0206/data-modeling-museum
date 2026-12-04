@@ -1,0 +1,5 @@
+# Operational steps after merging the change, in order. Each step is timed.
+steps:
+  - name: build the session and device blocks, load the new extracts, build obt_app_events
+    dbt: build --select path:models/obt path:tests/obt --indirect-selection cautious
+measured_tables: [int_device_owners, int_app_sessions, obt_app_events]
