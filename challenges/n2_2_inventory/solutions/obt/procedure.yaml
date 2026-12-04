@@ -1,0 +1,8 @@
+# Operational steps after merging the change, in order. Each step is timed.
+steps:
+  - name: build the stock building blocks and load the new extracts
+    dbt: build --select path:models/obt/intermediate --indirect-selection cautious
+  - name: rewrite obt_sales with its new cost column
+    dbt: build --select obt_sales --full-refresh --indirect-selection cautious
+  - name: build obt_inventory, load obt_shifts and run the wide-table checks
+    dbt: build --select obt_inventory obt_shifts path:tests/obt --indirect-selection cautious
