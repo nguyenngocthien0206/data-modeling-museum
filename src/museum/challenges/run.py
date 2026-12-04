@@ -16,6 +16,13 @@
    challenge sets `incremental_days`, replay that many last days one daily load at a time
    (as `museum bench` does) and record each day's time and rows changed.
 
+Governance challenges (design 10.3) may give `data.py` two more functions. With
+`personal_values(landing, staging)`, the values that must disappear are collected after
+the staging setup, the model is scanned for them before the procedure, and again after each
+step. With `purge(landing)`, the landing archive is purged before the procedure, timed and
+reported apart. The purge must replace files, never write into them: the base landing is
+linked in.
+
 Nothing outside the workspace is written except the result JSON.
 """
 
@@ -35,9 +42,10 @@ from pathlib import Path
 import duckdb
 
 from museum.challenges import overlay
+from museum.challenges.erasure import scan
 from museum.challenges.spec import Challenge, ChallengeError
 from museum.metrics import build_time
-from museum.metrics.build_time import rows_changed
+from museum.metrics.build_time import table_changes
 from museum.metrics.results import environment
 from museum.metrics.storage import tables_size
 from museum.questions import discover
@@ -45,7 +53,7 @@ from museum.questions.runner import verify
 from museum.warehouse import PROJECT_DIR, Paths, run_dbt
 
 REPO = PROJECT_DIR.parent
-RESULT_VERSION = 2
+RESULT_VERSION = 3
 
 
 def copy_repository(target: Path) -> None:
@@ -122,7 +130,9 @@ def extend_landing(challenge: Challenge, landing: Path, scale: str) -> list[str]
     return sorted(set(after) - set(before))
 
 
-def _run_step(step, paths: Paths, project: Path, solution: Path, model: str) -> dict:
+def _run_step(
+    step, paths: Paths, project: Path, solution: Path, model: str, personal: list[str] | None
+) -> dict:
     database = paths.database(model)
     with tempfile.TemporaryDirectory() as scratch:
         before = Path(scratch) / database.name
@@ -137,15 +147,54 @@ def _run_step(step, paths: Paths, project: Path, solution: Path, model: str) -> 
                 con.execute(script)
             nodes = None
         wall = round(time.perf_counter() - start, 3)
-        changed = rows_changed(before, database)
-    return {
+        tables = table_changes(before, database)
+    record = {
         "name": step.name,
         "kind": step.kind,
         "command": step.value,
         "wall_seconds": wall,
         "nodes": nodes,
-        "rows_changed": changed,
+        "rows_changed": sum(t["changed"] for t in tables.values()),
+        "rows_removed": sum(t["removed"] for t in tables.values()),
+        "tables": tables,
     }
+    if personal is not None:
+        record["personal_data_left"] = scan(database, personal)
+    return record
+
+
+def _prepare_erasure(
+    challenge: Challenge, paths: Paths, model: str
+) -> tuple[list[str] | None, dict | None]:
+    """Collect the personal values and scan the model, then purge the landing (10.3)."""
+    data = load_data_module(challenge)
+    personal, erasure = None, None
+    if hasattr(data, "personal_values"):
+        personal, skipped = data.personal_values(paths.landing, paths.database("staging"))
+        erasure = {
+            "values": len(personal),
+            "skipped_shared": skipped,
+            "before": scan(paths.database(model), personal),
+        }
+    if hasattr(data, "purge"):
+        start = time.perf_counter()
+        purged = data.purge(paths.landing)
+        erasure = {
+            **(erasure or {}),
+            "landing_purge": {"wall_seconds": round(time.perf_counter() - start, 3), **purged},
+        }
+    return personal, erasure
+
+
+def _is_built(database: Path) -> bool:
+    """The file exists and holds tables or views. Building one model makes dbt attach, and
+    so create, an empty file for every other model."""
+    if not database.exists():
+        return False
+    with duckdb.connect(str(database), read_only=True) as con:
+        tables = con.execute("select count(*) from duckdb_tables()").fetchone()[0]
+        views = con.execute("select count(*) from duckdb_views() where not internal").fetchone()[0]
+    return tables + views > 0
 
 
 def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
@@ -155,8 +204,8 @@ def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
     procedure = challenge.procedure(model)
     base = Paths.for_scale(data_dir, scale)
     for needed in (base.database("staging"), base.database(model)):
-        if not needed.exists():
-            raise ChallengeError(f"{needed} does not exist; run `museum build` first")
+        if not _is_built(needed):
+            raise ChallengeError(f"{needed} is missing or empty; run `museum build` first")
 
     shared = challenge.shared
     shared_found = overlay.changes(shared, REPO) if shared else []
@@ -176,7 +225,8 @@ def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
         overlay.apply(solution, workspace)
         project = workspace / "warehouse"
         run_dbt(["run", "--select", "path:models/staging"], paths, project_dir=project)
-        steps = [_run_step(step, paths, project, solution, model) for step in procedure]
+        personal, erasure = _prepare_erasure(challenge, paths, model)
+        steps = [_run_step(step, paths, project, solution, model, personal) for step in procedure]
 
         main = [
             q
@@ -211,6 +261,7 @@ def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
         "procedure": steps,
         "storage": storage,
         "incremental": daily,
+        "erasure": erasure,
         "regression": [
             {
                 "question": v.question.id,

@@ -344,12 +344,12 @@ challenges/n1_1_admin_merger/
 File formats:
 
 - `challenge.yaml`: `id` (the folder name), `group` (`business_change`, `extension` or `governance`), `title`, `description`, `home_turf` (models and the claim the challenge tests), `data.seed`, `questions` (ids of the new questions in `questions/`), `regression` (`all`, or a list of main question ids) and optionally `incremental_days` (how many last days to replay one daily load at a time after the procedure, for challenges whose daily cost matters).
-- `data.py`: a function `extend(landing, seed, scale)` that writes new extracts after the base period with the generator's `LandingWriter`. It may only add files; the runner fails the run if an existing extract changes.
+- `data.py`: a function `extend(landing, seed, scale)` that writes new extracts after the base period with the generator's `LandingWriter`. It may only add files; the runner fails the run if an existing extract changes. A governance challenge may add two functions (10.3): `personal_values(landing, staging)`, the values that must disappear from every model, and `purge(landing)`, which cleans the landing archive. A purge replaces files and never writes into them, because the base landing is linked into the workspace.
 - Overlay folders: `models/`, `macros/` and `tests/` land in `warehouse/`, `questions/` in `questions/`. `deleted.txt` lists removed files with the same paths.
 - `shared/` (optional): an overlay every model needs alike, such as staging when the source schema changes. The runner applies it before the model's overlay and reports its diff once, apart (`shared_diff`); each model's diff is measured on top of it, so it holds only that model's work. `museum challenge diff <id> shared` prints it.
-- `procedure.yaml`: `steps`, each with a `name` and either `dbt` (arguments for dbt, run in the workspace) or `sql` (a file in the solution folder, run on the model's DuckDB file). Each step records wall time, dbt nodes and rows changed in the model's file (a table whose columns changed counts all its rows). Optionally `measured_tables`: tables of the model whose compact size and rows the result reports (the structures a challenge adds, for example an event table).
-- Before the procedure the runner recreates the staging views over the extended landing; that setup is not timed. The workspace starts from the model's built files in `data/<scale>/warehouse/`, so `museum build` must have run.
-- Result: `data/<scale>/challenges/<id>/<model>.json` with the diff metrics, every changed file, the procedure steps, the storage of the measured tables, the daily replay and the regression (per question and layer: correct or not, new or main, and whether the model had to override its answer file).
+- `procedure.yaml`: `steps`, each with a `name` and either `dbt` (arguments for dbt, run in the workspace) or `sql` (a file in the solution folder, run on the model's DuckDB file). Each step records wall time, dbt nodes, rows changed and rows removed in the model's file, in total and per table touched (a table whose columns changed counts all its rows). Optionally `measured_tables`: tables of the model whose compact size and rows the result reports (the structures a challenge adds, for example an event table).
+- Before the procedure the runner recreates the staging views over the extended landing; that setup is not timed. The workspace starts from the model's built files in `data/<scale>/warehouse/`, so `museum build` must have run for that model: the runner refuses a file without tables, such as the empty file dbt creates for every other model when it builds one.
+- Result: `data/<scale>/challenges/<id>/<model>.json` with the diff metrics, every changed file, the procedure steps, the storage of the measured tables, the daily replay, the erasure checks of a governance challenge and the regression (per question and layer: correct or not, new or main, and whether the model had to override its answer file).
 - `challenges/_example/` is a small challenge, solved for Kimball only, that the tests use to exercise the framework. It is not part of the findings.
 
 Challenges are independent. Each is applied to the frozen base only.
@@ -372,12 +372,12 @@ Challenges are independent. Each is applied to the frozen base only.
 
 G1:
 
-- The challenge picks a set of customers with a fixed seed and emits an erasure request.
-- Each model's `procedure.yaml` holds its erasure steps.
-- The verifier scans every string column of every table in the model's DuckDB file for the erased customers' PII values. The expected count is zero.
+- The challenge picks a set of customers with a fixed seed and emits an erasure request: twenty members, ten of them with a history of street lines. The member system sends their rows with name, phone, email, birth date, gender and street line blanked, on the day after the base period.
+- Each model's `procedure.yaml` holds its erasure steps. The first step is the ordinary daily load, so what it leaves behind is the result of a first honest attempt.
+- The verifier scans every string column of every table in the model's DuckDB file for the erased customers' PII values: the raw values in the landing and the cleaned values staging hands to the models. A value that also belongs to someone who did not ask (a common name, a shared street line) cannot be told apart, so it is skipped and counted. The scan runs before the procedure, to prove the values are there, and after each step. The expected count after the last step is zero. The scan is logical: it reads tables, not the bytes of the file.
 - Metrics: tables touched, rows updated or deleted, time spent, whether a rebuild was needed.
 - All main questions rerun against oracles computed on the anonymized landing. Orders stay, linked to an anonymous customer, so totals do not change.
-- Purging the landing archive is a shared step, reported separately.
+- Purging the landing archive is a shared step, run before the procedure and reported separately.
 
 G2 (post-mvp): the oracle for "the report as exported on date D" is the question run on landing restricted to `_load_date <= D`. Each model must reproduce it from its current state. Replaying landing is allowed, at its measured cost.
 
