@@ -1,0 +1,17 @@
+id: e02
+title: Cart abandonment per product
+description: >
+  How often does a product go into a cart and not get bought? A session bought the product
+  when its checkout became a completed order that has a line with that product.
+grain: one row per product added to a cart in at least one session
+keys: [product_id]
+columns:
+  product_id: product key from the source (integer)
+  sessions_added: sessions with at least one add_to_cart of the product (integer)
+  sessions_bought: of those, sessions whose checkout order is completed and has a line with the product (integer)
+  abandonment_rate: 1 minus sessions_bought divided by sessions_added (ratio)
+rules:
+  - Use the newest landed version of every event, and the final version of every order and line.
+  - A remove_from_cart does not undo the add for this question; the product was added.
+  - abandonment_rate is compared after rounding to 6 decimals.
+ratio_decimals: 6
