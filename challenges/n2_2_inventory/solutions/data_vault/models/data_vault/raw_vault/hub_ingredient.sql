@@ -1,0 +1,2 @@
+-- Hub: every ingredient business key from every inventory source that carries it.
+{{ dv_hub('ingredient_hk', ['ingredient_id'], [{'model': 'stg_ingredient__versions', 'columns': ['ingredient_id']}, {'model': 'stg_recipe__versions', 'columns': ['ingredient_id']}, {'model': 'stg_goods_receipt__versions', 'columns': ['ingredient_id']}, {'model': 'stg_stock_count__versions', 'columns': ['ingredient_id']}, {'model': 'stg_waste__versions', 'columns': ['ingredient_id']}]) }}
