@@ -339,6 +339,16 @@ challenges/n1_1_admin_merger/
 
 `museum challenge diff <id> <model>` prints the logical diff for review. Overlays hold full file copies, so a GitHub PR shows more lines than the real change; reviewers use this command.
 
+File formats:
+
+- `challenge.yaml`: `id` (the folder name), `group` (`business_change`, `extension` or `governance`), `title`, `description`, `home_turf` (models and the claim the challenge tests), `data.seed`, `questions` (ids of the new questions in `questions/`) and `regression` (`all`, or a list of main question ids).
+- `data.py`: a function `extend(landing, seed)` that writes new extracts after the base period with the generator's `LandingWriter`. It may only add files; the runner fails the run if an existing extract changes.
+- Overlay folders: `models/`, `macros/` and `tests/` land in `warehouse/`, `questions/` in `questions/`. `deleted.txt` lists removed files with the same paths.
+- `procedure.yaml`: `steps`, each with a `name` and either `dbt` (arguments for dbt, run in the workspace) or `sql` (a file in the solution folder, run on the model's DuckDB file). Each step records wall time, dbt nodes and rows changed in the model's file (a table whose columns changed counts all its rows).
+- Before the procedure the runner recreates the staging views over the extended landing; that setup is not timed. The workspace starts from the model's built files in `data/<scale>/warehouse/`, so `museum build` must have run.
+- Result: `data/<scale>/challenges/<id>/<model>.json` with the diff metrics, every changed file, the procedure steps and the regression (per question and layer: correct or not, new or main, and whether the model had to override its answer file).
+- `challenges/_example/` is a small challenge, solved for Kimball only, that the tests use to exercise the framework. It is not part of the findings.
+
 Challenges are independent. Each is applied to the frozen base only.
 
 ### 10.2 Catalogue
@@ -387,6 +397,16 @@ Two moments must be locked so nobody can move the goalposts: the predictions, an
   - `models-frozen`: `warehouse/models/`, `warehouse/macros/` and the main question SQL, locked in the freeze PR once every model is built. Challenges change models only through overlays in `challenges/`.
 - A lock is created with `python -m museum.fairness lock <name> <paths>`. The CI job `fairness-guards` runs `python -m museum.fairness check` and fails if any locked file was changed, added or removed. Line endings are normalized before hashing, so Windows and Linux checkouts agree.
 - No step is needed after a merge. Changing a locked file means changing `fairness-lock.json` in the same diff, where every reviewer sees it. Locks are never replaced after their PR is merged; if a locked file truly needs a fix, the fix and its reason go into a new file, and the findings mention it.
+
+### 11.3 Model freeze
+
+The freeze PR is merged before any challenge or hidden question. It:
+
+1. Reviews every checklist in `docs/checklists/`: every row is `done`, `deviation` or `n/a`, and every deviation or `n/a` has a reason (tested).
+2. Confirms `museum verify` passes 70 of 70 answers (Kimball 10, the other three models 20 each).
+3. Records the lock: `python -m museum.fairness lock models-frozen warehouse/models warehouse/macros questions/q01_... questions/q10_...` (the ten main question folders by name, so `questions/hidden/` stays open for the hidden questions).
+
+From then on the `fairness-guards` CI job fails on any change, addition or removal under those paths. Staging is frozen too, since it lives in `warehouse/models/`. A challenge changes a model only through its overlay in `challenges/`, and the overlay is what gets measured.
 
 ## 12. Fairness principles
 
