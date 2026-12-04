@@ -86,7 +86,7 @@ def test_example_data_only_adds_one_deterministic_extract(small_landing, tmp_pat
     for name in ("one", "two"):
         landing = tmp_path / name
         link_tree(small_landing, landing)
-        added = extend_landing(challenge, landing)
+        added = extend_landing(challenge, landing, "small")
         assert added == ["product/load_date=2025-07-01/part-example.parquet"]
         copies.append(landing / added[0])
     sql = "select * from read_parquet('{}')"

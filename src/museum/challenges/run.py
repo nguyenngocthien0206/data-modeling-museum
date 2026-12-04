@@ -3,7 +3,10 @@
 1. Copy the frozen `warehouse/` and `questions/` and the model's built DuckDB files into a
    temporary folder; the base landing is linked in, never modified.
 2. Generate the challenge data on top of the base landing (`data.py`).
-3. Apply the model's overlay and measure the diff against the frozen repository.
+3. Apply the challenge's shared overlay (`shared/`: a change every model needs alike, such
+   as staging for a new source column), then the model's overlay. The shared diff is
+   measured against the frozen repository and reported apart; the model's diff is measured
+   against the repository with the shared overlay applied, so it holds only the model's work.
 4. Recreate the staging views over the extended landing (setup, not timed), then run the
    solution's `procedure.yaml` step by step, timing each step and counting the rows it
    changed in the model's file. This is the cost of carrying out the change.
@@ -40,6 +43,34 @@ REPO = PROJECT_DIR.parent
 RESULT_VERSION = 1
 
 
+def copy_repository(target: Path) -> None:
+    """The frozen `warehouse/` and `questions/`, without dbt's own output folders."""
+    shutil.copytree(
+        REPO / "warehouse",
+        target / "warehouse",
+        ignore=shutil.ignore_patterns("target", "logs", "dbt_packages"),
+    )
+    shutil.copytree(REPO / "questions", target / "questions")
+
+
+def model_diff(challenge: Challenge, model: str) -> str:
+    """The unified diff of one model's overlay (or of `shared`), as a reviewer reads it."""
+    if model == "shared":
+        if not challenge.shared:
+            raise ChallengeError(f"{challenge.id} has no shared overlay")
+        return overlay.unified_diff(challenge.shared, REPO)
+    solution = challenge.solution(model)
+    if not solution.is_dir():
+        raise ChallengeError(f"{challenge.id} has no solution for {model}")
+    if not challenge.shared:
+        return overlay.unified_diff(solution, REPO)
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        copy_repository(base)
+        overlay.apply(challenge.shared, base)
+        return overlay.unified_diff(solution, base)
+
+
 def link_tree(source: Path, target: Path) -> None:
     """Mirror a folder with hard links (copies where links are not possible)."""
     for path in source.rglob("*"):
@@ -60,20 +91,25 @@ def _fingerprint(folder: Path) -> dict[str, tuple[int, int]]:
     }
 
 
-def extend_landing(challenge: Challenge, landing: Path) -> list[str]:
-    """Run the challenge's data.py; it may only add files. Returns the files it added."""
-    before = _fingerprint(landing)
+def load_data_module(challenge: Challenge):
+    """The challenge's data.py as a module, without writing a __pycache__ next to it."""
     spec = importlib.util.spec_from_file_location(
         f"challenge_data_{challenge.id.strip('_')}", challenge.folder / "data.py"
     )
     module = importlib.util.module_from_spec(spec)
     writes_bytecode = sys.dont_write_bytecode
-    sys.dont_write_bytecode = True  # no __pycache__ in the challenge folder
+    sys.dont_write_bytecode = True
     try:
         spec.loader.exec_module(module)
     finally:
         sys.dont_write_bytecode = writes_bytecode
-    module.extend(landing, challenge.seed)
+    return module
+
+
+def extend_landing(challenge: Challenge, landing: Path, scale: str) -> list[str]:
+    """Run the challenge's data.py; it may only add files. Returns the files it added."""
+    before = _fingerprint(landing)
+    load_data_module(challenge).extend(landing, challenge.seed, scale)
     after = _fingerprint(landing)
     touched = [name for name, stamp in before.items() if after.get(name) != stamp]
     if touched:
@@ -117,22 +153,21 @@ def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
         if not needed.exists():
             raise ChallengeError(f"{needed} does not exist; run `museum build` first")
 
-    found = overlay.changes(solution, REPO)
+    shared = challenge.shared
+    shared_found = overlay.changes(shared, REPO) if shared else []
     with tempfile.TemporaryDirectory(prefix=f"museum-{challenge.id}-") as tmp:
         workspace = Path(tmp)
-        shutil.copytree(
-            REPO / "warehouse",
-            workspace / "warehouse",
-            ignore=shutil.ignore_patterns("target", "logs", "dbt_packages"),
-        )
-        shutil.copytree(REPO / "questions", workspace / "questions")
+        copy_repository(workspace)
+        if shared:
+            overlay.apply(shared, workspace)
+        found = overlay.changes(solution, workspace)
         paths = Paths(landing=workspace / "data" / "landing", warehouse=workspace / "data" / "wh")
         link_tree(base.landing, paths.landing)
         paths.warehouse.mkdir(parents=True)
         for name in ("staging", model):
             shutil.copyfile(base.database(name), paths.database(name))
 
-        added = extend_landing(challenge, paths.landing)
+        added = extend_landing(challenge, paths.landing, scale)
         overlay.apply(solution, workspace)
         project = workspace / "warehouse"
         run_dbt(["run", "--select", "path:models/staging"], paths, project_dir=project)
@@ -158,6 +193,8 @@ def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
         "extracts_added": len(added),
         "diff": overlay.metrics(found).as_dict(),
         "changes": [c.__dict__ for c in found],
+        "shared_diff": overlay.metrics(shared_found).as_dict() if shared else None,
+        "shared_changes": [c.__dict__ for c in shared_found],
         "procedure": steps,
         "regression": [
             {

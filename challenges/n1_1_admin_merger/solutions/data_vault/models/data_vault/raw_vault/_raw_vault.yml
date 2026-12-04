@@ -1,0 +1,458 @@
+version: 2
+
+# Raw vault: every row carries load_date and record_source; insert-only structures never
+# hold one key twice for a load date; satellites and links point to existing parents.
+
+models:
+  - name: eff_sat_customer_ward
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [customer_ward_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: customer_ward_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('link_customer_ward'), field: customer_ward_hk}}
+
+  - name: eff_sat_store_ward
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [store_ward_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: store_ward_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('link_store_ward'), field: store_ward_hk}}
+
+  - name: hub_customer
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [customer_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+
+  - name: hub_employee
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [employee_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+
+  - name: hub_order
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [order_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+
+  - name: hub_product
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [product_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+
+  - name: hub_promotion
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [promotion_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+
+  - name: hub_store
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [store_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+
+  - name: hub_ward
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [ward_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+
+  - name: link_customer_ward
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [customer_ward_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: customer_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_customer'), field: customer_hk}}
+      - name: ward_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_ward'), field: ward_hk}}
+
+  - name: link_order_customer
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [order_customer_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: order_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_order'), field: order_hk}}
+      - name: customer_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_customer'), field: customer_hk}}
+
+  - name: link_order_employee
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [order_employee_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: order_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_order'), field: order_hk}}
+      - name: employee_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_employee'), field: employee_hk}}
+
+  - name: link_order_line
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [order_line_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: order_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_order'), field: order_hk}}
+      - name: product_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_product'), field: product_hk}}
+
+  - name: link_order_promotion
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [order_promotion_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: order_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_order'), field: order_hk}}
+      - name: promotion_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_promotion'), field: promotion_hk}}
+
+  - name: link_order_store
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [order_store_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: order_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_order'), field: order_hk}}
+      - name: store_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_store'), field: store_hk}}
+
+  - name: link_shift
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [shift_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: employee_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_employee'), field: employee_hk}}
+      - name: store_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_store'), field: store_hk}}
+
+  - name: link_store_ward
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [store_ward_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: store_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_store'), field: store_hk}}
+      - name: ward_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_ward'), field: ward_hk}}
+
+  - name: ref_channel
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+
+  - name: ref_district
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+
+  - name: ref_membership_tier
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+
+  - name: ref_product_category
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+
+  - name: ref_province
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+
+  - name: sat_customer_membership
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [customer_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: customer_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('hub_customer'), field: customer_hk}
+              config: {where: "customer_hk <> '00000000000000000000000000000000'"}
+
+  - name: sat_customer_pii
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [customer_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: customer_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('hub_customer'), field: customer_hk}
+              config: {where: "customer_hk <> '00000000000000000000000000000000'"}
+
+  - name: sat_employee
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [employee_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: employee_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('hub_employee'), field: employee_hk}
+              config: {where: "employee_hk <> '00000000000000000000000000000000'"}
+
+  - name: sat_order
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [order_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: order_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('hub_order'), field: order_hk}
+              config: {where: "order_hk <> '00000000000000000000000000000000'"}
+
+  - name: sat_order_line
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [order_line_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: order_line_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('link_order_line'), field: order_line_hk}
+              config: {where: "order_line_hk <> '00000000000000000000000000000000'"}
+
+  - name: sat_order_promotion
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [order_promotion_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: order_promotion_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('link_order_promotion'), field: order_promotion_hk}
+              config: {where: "order_promotion_hk <> '00000000000000000000000000000000'"}
+
+  - name: sat_product
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [product_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: product_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('hub_product'), field: product_hk}
+              config: {where: "product_hk <> '00000000000000000000000000000000'"}
+
+  - name: sat_product_price
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [product_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: product_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('hub_product'), field: product_hk}
+              config: {where: "product_hk <> '00000000000000000000000000000000'"}
+
+  - name: sat_promotion
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [promotion_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: promotion_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('hub_promotion'), field: promotion_hk}
+              config: {where: "promotion_hk <> '00000000000000000000000000000000'"}
+
+  - name: sat_shift
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [shift_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: shift_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('link_shift'), field: shift_hk}
+              config: {where: "shift_hk <> '00000000000000000000000000000000'"}
+
+  - name: sat_store
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [store_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: store_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('hub_store'), field: store_hk}
+              config: {where: "store_hk <> '00000000000000000000000000000000'"}
+
+  - name: sat_ward
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [ward_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: ward_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('hub_ward'), field: ward_hk}
+              config: {where: "ward_hk <> '00000000000000000000000000000000'"}
+
+  - name: sat_ward_province
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [ward_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: ward_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('hub_ward'), field: ward_hk}
+              config: {where: "ward_hk <> '00000000000000000000000000000000'"}
+
+  - name: link_ward_mapping
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [ward_mapping_hk]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: old_ward_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_ward'), field: ward_hk}}
+      - name: new_ward_hk
+        data_tests:
+          - relationships: {arguments: {to: ref('hub_ward'), field: ward_hk}}
+
+  - name: sat_ward_mapping
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [ward_mapping_hk, load_date]}}
+    columns:
+      - name: load_date
+        data_tests: [not_null]
+      - name: record_source
+        data_tests: [not_null]
+      - name: ward_mapping_hk
+        data_tests:
+          - relationships:
+              arguments: {to: ref('link_ward_mapping'), field: ward_mapping_hk}
+              config: {where: "ward_mapping_hk <> '00000000000000000000000000000000'"}

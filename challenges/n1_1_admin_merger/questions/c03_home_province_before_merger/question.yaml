@@ -1,0 +1,15 @@
+id: c03
+title: Q05 at order time, for orders before the merger
+description: >
+  Net revenue per province of the member's home address at the order time, for orders
+  placed before 1 July 2025. The merger must not change it: it equals the at_order rows of
+  Q05 on the base data.
+grain: one row per province (or GUEST) with at least one completed order before the merger
+keys: [province_code]
+columns:
+  province_code: province of the member's ward at the order time, or GUEST (text)
+  province_name: province name, or Guest (text)
+  net_revenue: gross line amounts minus promotion discounts, in VND (integer)
+rules:
+  - Same rules as Q05 (at_order perspective), restricted to ordered_at before 2025-07-01.
+  - Addresses changed by the merger (updated_at 2025-07-01 00:00) are not in effect for any of these orders.

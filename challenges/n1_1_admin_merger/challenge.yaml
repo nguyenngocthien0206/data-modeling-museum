@@ -1,0 +1,20 @@
+id: n1_1_admin_merger
+group: business_change
+title: Administrative boundary merger (Vietnam, 1 July 2025)
+description: >
+  From 2025-07-01 provinces merge and the district level disappears: only province and ward
+  remain. The source system gets new two-level wards, a government mapping from every old
+  ward to its new ward, and a new version of every store and member address with the new
+  ward code. Sales continue for three months. Reports must work under both the old and the
+  new boundaries over the whole timeline, and history before the merger must not change.
+home_turf:
+  - model: kimball
+    claim: SCD2 geography keeps the old boundaries for history while new rows carry the new ones.
+  - model: 3nf
+    claim: Integrated reference data absorbs a reorganization of a shared code list in one place.
+data:
+  seed: 20250701
+questions: [c01, c02, c03]
+# Q05 is left out: its definition (ward, district, province) no longer holds after the
+# merger. c03 checks instead that its answers for orders before the merger do not change.
+regression: [q01, q02, q03, q04, q06, q07, q08, q09, q10]
