@@ -1,0 +1,4 @@
+# Operational steps after merging the change, in order. Each step is timed.
+steps:
+  - name: build the delivery structures and load the three months of new extracts
+    dbt: build --select path:models/kimball path:tests/kimball --indirect-selection cautious

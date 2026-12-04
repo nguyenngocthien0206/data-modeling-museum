@@ -1,0 +1,17 @@
+id: d02
+title: Total spend per resolved customer across both sources
+description: >
+  Net spend of every customer over the whole timeline, after identity resolution: a partner
+  customer with a member's phone number is that member. The member system's name wins.
+grain: one row per resolved customer with at least one completed order in either source
+keys: [customer_ref]
+columns:
+  customer_ref: member-<customer_id> for members, partner-<partner_customer_id> for partner customers who are not members (text)
+  full_name: the member's name for members (member system wins), else the partner's (text)
+  pos_net: net spend at the point of sale, in VND (integer)
+  delivery_net: net spend through the partner app, in VND (integer)
+  total_net: pos_net plus delivery_net (integer)
+rules:
+  - Phones are compared after normalization (digits only; a leading 84 on 11 digits becomes 0).
+  - Guest POS orders belong to nobody and are left out.
+  - Completed orders only, final versions, as in d01.

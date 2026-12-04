@@ -1,0 +1,18 @@
+id: n2_1_delivery_partner
+group: extension
+title: Delivery partner app as a new source
+description: >
+  From 2025-07-01 the chain also sells through a delivery partner app with its own customer
+  system and ids. Some partner customers are members (the same phone number, written
+  differently); names and emails can disagree, and then the member system wins. The chain
+  registers a new channel, delivery. The main questions keep their meaning: they cover the
+  point of sale only.
+home_turf:
+  - model: data_vault
+    claim: A new source is an additive change; identity resolution is a same-as link in the business vault.
+  - model: 3nf
+    claim: An integrated customer with a source cross-reference absorbs a second customer system.
+data:
+  seed: 20250702
+questions: [d01, d02, d03]
+regression: all
