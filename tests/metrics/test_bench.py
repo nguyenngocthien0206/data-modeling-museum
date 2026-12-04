@@ -70,6 +70,10 @@ def test_storage_counts_every_table(documents):
     (layer,) = record["layers"]
     assert record["file_bytes"] > 0
     assert layer == {"layer": None, "tables": 11, "rows": layer["rows"]} and layer["rows"] > 0
+    # Bench rebuilt the model several times: the raw file carries free blocks, the compact
+    # size does not.
+    assert record["free_blocks"] > 0
+    assert record["file_bytes"] < record["raw_file_bytes"]
 
 
 def test_timing_process_sees_only_the_model_file(documents, bench_paths):

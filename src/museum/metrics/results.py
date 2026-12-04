@@ -16,7 +16,7 @@ from importlib import metadata
 from pathlib import Path
 
 SCHEMA_PATH = Path(__file__).resolve().parents[3] / "results" / "schema.json"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 PACKAGES = ("duckdb", "dbt-core", "dbt-duckdb", "sqlglot", "matplotlib", "data-modeling-museum")
 
 
