@@ -1,0 +1,182 @@
+"""`museum challenge run`: one challenge on one model, in a throwaway workspace (design 10.1).
+
+1. Copy the frozen `warehouse/` and `questions/` and the model's built DuckDB files into a
+   temporary folder; the base landing is linked in, never modified.
+2. Generate the challenge data on top of the base landing (`data.py`).
+3. Apply the model's overlay and measure the diff against the frozen repository.
+4. Recreate the staging views over the extended landing (setup, not timed), then run the
+   solution's `procedure.yaml` step by step, timing each step and counting the rows it
+   changed in the model's file. This is the cost of carrying out the change.
+5. Run the new questions and the main questions against oracles recomputed on the
+   extended data, recording which answer files the solution had to override.
+
+Nothing outside the workspace is written except the result JSON.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import shlex
+import shutil
+import sys
+import tempfile
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+import duckdb
+
+from museum.challenges import overlay
+from museum.challenges.spec import Challenge, ChallengeError
+from museum.metrics.build_time import rows_changed
+from museum.metrics.results import environment
+from museum.questions import discover
+from museum.questions.runner import verify
+from museum.warehouse import PROJECT_DIR, Paths, run_dbt
+
+REPO = PROJECT_DIR.parent
+RESULT_VERSION = 1
+
+
+def link_tree(source: Path, target: Path) -> None:
+    """Mirror a folder with hard links (copies where links are not possible)."""
+    for path in source.rglob("*"):
+        if path.is_file():
+            destination = target / path.relative_to(source)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                os.link(path, destination)
+            except OSError:
+                shutil.copy2(path, destination)
+
+
+def _fingerprint(folder: Path) -> dict[str, tuple[int, int]]:
+    return {
+        p.relative_to(folder).as_posix(): (p.stat().st_size, p.stat().st_mtime_ns)
+        for p in folder.rglob("*")
+        if p.is_file()
+    }
+
+
+def extend_landing(challenge: Challenge, landing: Path) -> list[str]:
+    """Run the challenge's data.py; it may only add files. Returns the files it added."""
+    before = _fingerprint(landing)
+    spec = importlib.util.spec_from_file_location(
+        f"challenge_data_{challenge.id.strip('_')}", challenge.folder / "data.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    writes_bytecode = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True  # no __pycache__ in the challenge folder
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = writes_bytecode
+    module.extend(landing, challenge.seed)
+    after = _fingerprint(landing)
+    touched = [name for name, stamp in before.items() if after.get(name) != stamp]
+    if touched:
+        raise ChallengeError(f"{challenge.id}: data.py changed base extracts: {touched[:5]}")
+    return sorted(set(after) - set(before))
+
+
+def _run_step(step, paths: Paths, project: Path, solution: Path, model: str) -> dict:
+    database = paths.database(model)
+    with tempfile.TemporaryDirectory() as scratch:
+        before = Path(scratch) / database.name
+        shutil.copyfile(database, before)
+        start = time.perf_counter()
+        if step.kind == "dbt":
+            results = run_dbt(shlex.split(step.value), paths, project_dir=project)
+            nodes = len(results.get("results", []))
+        else:
+            script = (solution / step.value).read_text(encoding="utf-8")
+            with duckdb.connect(str(database)) as con:
+                con.execute(script)
+            nodes = None
+        wall = round(time.perf_counter() - start, 3)
+        changed = rows_changed(before, database)
+    return {
+        "name": step.name,
+        "kind": step.kind,
+        "command": step.value,
+        "wall_seconds": wall,
+        "nodes": nodes,
+        "rows_changed": changed,
+    }
+
+
+def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
+    solution = challenge.solution(model)
+    if not solution.is_dir():
+        raise ChallengeError(f"{challenge.id} has no solution for {model}")
+    procedure = challenge.procedure(model)
+    base = Paths.for_scale(data_dir, scale)
+    for needed in (base.database("staging"), base.database(model)):
+        if not needed.exists():
+            raise ChallengeError(f"{needed} does not exist; run `museum build` first")
+
+    found = overlay.changes(solution, REPO)
+    with tempfile.TemporaryDirectory(prefix=f"museum-{challenge.id}-") as tmp:
+        workspace = Path(tmp)
+        shutil.copytree(
+            REPO / "warehouse",
+            workspace / "warehouse",
+            ignore=shutil.ignore_patterns("target", "logs", "dbt_packages"),
+        )
+        shutil.copytree(REPO / "questions", workspace / "questions")
+        paths = Paths(landing=workspace / "data" / "landing", warehouse=workspace / "data" / "wh")
+        link_tree(base.landing, paths.landing)
+        paths.warehouse.mkdir(parents=True)
+        for name in ("staging", model):
+            shutil.copyfile(base.database(name), paths.database(name))
+
+        added = extend_landing(challenge, paths.landing)
+        overlay.apply(solution, workspace)
+        project = workspace / "warehouse"
+        run_dbt(["run", "--select", "path:models/staging"], paths, project_dir=project)
+        steps = [_run_step(step, paths, project, solution, model) for step in procedure]
+
+        main = [
+            q
+            for q in discover(workspace / "questions")
+            if challenge.regression is None or q.id in challenge.regression
+        ]
+        verdicts = verify(paths, model, questions=[*challenge.questions, *main])
+
+    overridden = {c.path for c in found if c.path.startswith("questions/")}
+    new_ids = {q.id for q in challenge.questions}
+    return {
+        "result_version": RESULT_VERSION,
+        "challenge": challenge.id,
+        "group": challenge.group,
+        "model": model,
+        "scale": scale,
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "environment": environment(),
+        "extracts_added": len(added),
+        "diff": overlay.metrics(found).as_dict(),
+        "changes": [c.__dict__ for c in found],
+        "procedure": steps,
+        "regression": [
+            {
+                "question": v.question.id,
+                "layer": v.answer.layer,
+                "new": v.question.id in new_ids,
+                "ok": v.comparison.ok,
+                "answer_overridden": f"questions/{v.question.folder.name}/{v.answer.path.name}"
+                in overridden,
+                "problems": v.comparison.problems[:10],
+            }
+            for v in verdicts
+        ],
+    }
+
+
+def write(result: dict, data_dir: Path) -> Path:
+    out = Path(data_dir) / result["scale"] / "challenges" / result["challenge"]
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{result['model']}.json"
+    path.write_text(json.dumps(result, indent=2, default=str) + "\n", encoding="utf-8")
+    return path
