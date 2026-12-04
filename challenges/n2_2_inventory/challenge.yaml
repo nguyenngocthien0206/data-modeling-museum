@@ -1,0 +1,18 @@
+id: n2_2_inventory
+group: extension
+title: Inventory and ingredients
+description: >
+  From 2025-07-01 the chain runs its stock in a back-office system: ingredients, recipes
+  with effective dates, goods receipts with unit costs, weekly stock counts and waste.
+  Ingredients are valued at a moving average cost per store. The new questions cross sales
+  and inventory: cost of goods per cup, shrinkage per ingredient and gross margin per
+  product. The main questions keep their meaning.
+home_turf:
+  - model: 3nf
+    claim: A new subject area fits into the integrated model next to sales, sharing stores, products and dates.
+  - model: kimball
+    claim: Cost per cup is a drill-across from sales to inventory through conformed store, product and date dimensions.
+data:
+  seed: 20250703
+questions: [i01, i02, i03]
+regression: all

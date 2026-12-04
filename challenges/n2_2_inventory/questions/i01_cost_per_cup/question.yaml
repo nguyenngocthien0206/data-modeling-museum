@@ -1,0 +1,23 @@
+id: i01
+title: Cost of goods per cup per store and month
+description: >
+  What does one drink cost the store in ingredients? Every drink sold uses the recipe in
+  effect on the day of the sale, and each ingredient is valued at the store's moving
+  average cost at the moment of the sale.
+grain: one row per store and month with at least one drink sold from 2025-07-01
+keys: [store_id, month_start]
+columns:
+  store_id: store key from the source (integer)
+  month_start: first day of the month of ordered_at (date)
+  cups: drinks sold, the quantity of order lines whose product is not in the Bánh category (integer)
+  cost_of_goods: ingredient cost of those drinks, in VND (number)
+  cost_per_cup: cost_of_goods divided by cups, in VND (ratio)
+rules:
+  - Use the final version of every order, line, recipe row and goods receipt; completed orders only; sales from 2025-07-01.
+  - A drink is a product outside category 4 (Bánh). The cup itself is an ingredient.
+  - The recipe of a product on a day is the set of its recipe rows with the latest effective_from at or before that day.
+  - Moving average cost, per store and ingredient. Before the first receipt the average is 0. At each receipt, in received_at order, the average becomes round((book * average + quantity * unit_cost) / (book + quantity), 4), where book is the quantity on the books just before the receipt.
+  - The quantity on the books is the counted_quantity of the latest stock count before that moment (0 if none), plus receipts, minus recipe use of completed sales, minus waste, all after that count and before that moment.
+  - A sale is valued at the average after the latest receipt at or before ordered_at.
+  - cost_of_goods and cost_per_cup are compared after rounding to 4 decimals.
+ratio_decimals: 4

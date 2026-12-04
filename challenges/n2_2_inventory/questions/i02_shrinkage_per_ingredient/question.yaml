@@ -1,0 +1,23 @@
+id: i02
+title: Shrinkage per ingredient and store
+description: >
+  How much of each ingredient disappeared without a record? From 2025-07-01 up to the last
+  stock count, stock received minus what the recipes say was used, minus recorded waste,
+  minus what was counted at the end. The rate compares that loss with recipe use.
+grain: one row per store and ingredient with at least one goods receipt before the store's last stock count
+keys: [store_id, ingredient_id]
+columns:
+  store_id: store key from the source (integer)
+  ingredient_id: ingredient key from the source (integer)
+  received: quantity received before the last count (integer)
+  used: recipe use of completed sales before the last count (integer)
+  wasted: recorded waste before the last count (integer)
+  last_counted: counted_quantity at the last count (integer)
+  shrinkage: received - used - wasted - last_counted (integer)
+  shrinkage_rate: shrinkage divided by used; null if nothing was used (ratio)
+rules:
+  - Stock starts at zero on 2025-07-01; the first delivery arrives that morning.
+  - The last count is the store's latest stock count of that ingredient.
+  - Use the final version of every order, line, recipe row and goods receipt; completed orders only; the recipe in effect on the day of the sale, as in i01.
+  - shrinkage_rate is compared after rounding to 6 decimals.
+ratio_decimals: 6

@@ -1,0 +1,21 @@
+id: i03
+title: Gross margin per product and month
+description: >
+  Which products earn their keep? Net revenue of every product, after its share of order
+  discounts, minus the ingredient cost of what was sold, chain wide, per month.
+grain: one row per product and month with at least one unit sold from 2025-07-01
+keys: [product_id, month_start]
+columns:
+  product_id: product key from the source (integer)
+  month_start: first day of the month of ordered_at (date)
+  units: quantity sold (integer)
+  net_revenue: line amounts minus the share of order discounts allocated to them, in VND (integer)
+  cost_of_goods: ingredient cost of the units sold, as in i01, in VND (number)
+  gross_margin: net_revenue minus cost_of_goods, in VND (number)
+  margin_share: gross_margin divided by net_revenue; null if net_revenue is 0 (ratio)
+rules:
+  - Use the final version of every order, line, order promotion, recipe row and goods receipt; completed orders only; sales from 2025-07-01.
+  - An order's discount is allocated to its lines in proportion to their line_amount, rounded down, and the remaining VND go one each to the lines with the largest remainders (ties by line_no).
+  - cost_of_goods follows the rules of i01 (recipe in effect on the day, moving average cost per store at the moment of the sale).
+  - cost_of_goods, gross_margin and margin_share are compared after rounding to 4 decimals.
+ratio_decimals: 4
