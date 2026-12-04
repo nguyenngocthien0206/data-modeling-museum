@@ -1,6 +1,6 @@
 """Command line entry point: `uv run museum <command>`.
 
-Commands that are not built yet are stubs that exit with code 2.
+Every command is implemented; NOT_IMPLEMENTED stays for models that are not built.
 """
 
 from __future__ import annotations
@@ -76,6 +76,8 @@ def build_parser() -> argparse.ArgumentParser:
     run = challenge_commands.add_parser("run", help="run a challenge on the models")
     run.add_argument("challenge_id")
     _add_scale(run)
+    run.add_argument("--model", choices=MODELS[1:], help="run only this model's solution")
+    run.add_argument("--data-dir", type=Path, default=Path("data"), help="root of data/<scale>")
     diff = challenge_commands.add_parser("diff", help="print a model's diff for a challenge")
     diff.add_argument("challenge_id")
     diff.add_argument("model", choices=MODELS[1:])
@@ -183,6 +185,46 @@ def run_all(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_challenge(args: argparse.Namespace) -> int:
+    from museum.challenges import ChallengeError, find, overlay
+    from museum.challenges.run import REPO, run, write
+    from museum.warehouse import BuildError
+
+    try:
+        challenge = find(args.challenge_id)
+        if args.action == "diff":
+            solution = challenge.solution(args.model)
+            if not solution.is_dir():
+                raise ChallengeError(f"{challenge.id} has no solution for {args.model}")
+            print(overlay.unified_diff(solution, REPO), end="")
+            return 0
+        models = [args.model] if args.model else challenge.models
+        if not models:
+            raise ChallengeError(f"{challenge.id} has no solutions yet")
+        failed = 0
+        for model in models:
+            result = run(challenge, model, args.data_dir, args.scale)
+            path = write(result, args.data_dir)
+            wrong = [r for r in result["regression"] if not r["ok"]]
+            failed += bool(wrong)
+            diff = result["diff"]
+            seconds = sum(step["wall_seconds"] for step in result["procedure"])
+            print(
+                f"{challenge.id} {model}: {diff['files_added']} added, "
+                f"{diff['files_changed']} changed, {diff['files_deleted']} deleted files "
+                f"(+{diff['lines_added']} -{diff['lines_removed']} lines); "
+                f"procedure {seconds:.1f} s; "
+                f"{len(result['regression']) - len(wrong)} of {len(result['regression'])} "
+                f"answers correct; wrote {path}"
+            )
+            for r in wrong:
+                print(f"  wrong: {r['question']} {r['layer'] or ''}".rstrip())
+        return 1 if failed else 0
+    except (ChallengeError, BuildError, FileNotFoundError) as error:
+        print(f"museum challenge {args.action}: {error}", file=sys.stderr)
+        return 1
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "generate":
@@ -197,6 +239,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_report(args)
     if args.command == "all":
         return run_all(args)
-    name = args.command if args.command != "challenge" else f"challenge {args.action}"
-    print(f"museum {name}: not implemented yet", file=sys.stderr)
+    if args.command == "challenge":
+        return run_challenge(args)
+    print(f"museum {args.command}: not implemented yet", file=sys.stderr)
     return NOT_IMPLEMENTED

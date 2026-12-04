@@ -1,0 +1,14 @@
+# A dummy challenge that exercises the framework; not part of the findings.
+id: _example
+group: extension
+title: "Example: a price band on products"
+description: >
+  The menu team wants every product classified into a price band (low, mid, high) by its
+  current list price. One product gets a new price on the first day after the base period.
+home_turf:
+  - model: kimball
+    claim: A new descriptive attribute is an additive change to one dimension.
+data:
+  seed: 7
+questions: [x01]
+regression: all

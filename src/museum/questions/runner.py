@@ -68,9 +68,15 @@ def run_answer(answer: Answer, paths: Paths) -> Result:
             ) from error
 
 
-def verify(paths: Paths, model: str | None = None, question_id: str | None = None) -> list[Verdict]:
+def verify(
+    paths: Paths,
+    model: str | None = None,
+    question_id: str | None = None,
+    questions: list[Question] | None = None,
+) -> list[Verdict]:
+    """Every answer of the given questions (default: the main questions) against its oracle."""
     verdicts = []
-    for question in discover():
+    for question in discover() if questions is None else questions:
         if question_id and question.id != question_id:
             continue
         selected = [a for a in answers(question) if model is None or a.model == model]

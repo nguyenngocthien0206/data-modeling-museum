@@ -1,0 +1,112 @@
+"""A challenge lives in `challenges/<id>/` (design 10.1).
+
+challenge.yaml     what changes, the home-turf claims, new and regression questions
+data.py            `extend(landing, seed)`: new extracts after the base period
+questions/         new questions, each with question.yaml, oracle.sql, <model>.sql
+solutions/<model>/ overlay (models/, macros/, tests/, questions/), deleted.txt,
+                   procedure.yaml (the operational steps), notes.md
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+from museum.questions import Question, load_question
+
+CHALLENGES_DIR = Path(__file__).resolve().parents[3] / "challenges"
+GROUPS = ("business_change", "extension", "governance")
+REQUIRED = ("id", "group", "title", "description", "home_turf", "data", "questions")
+STEP_KINDS = ("dbt", "sql")
+
+
+class ChallengeError(ValueError):
+    """A challenge folder is incomplete or inconsistent."""
+
+
+@dataclass(frozen=True)
+class Step:
+    name: str
+    kind: str  # dbt: arguments for dbt; sql: a file in the solution folder, run on the model
+    value: str
+
+
+@dataclass(frozen=True)
+class Challenge:
+    id: str
+    group: str
+    title: str
+    description: str
+    home_turf: tuple[dict, ...]
+    seed: int
+    questions: tuple[Question, ...]
+    regression: tuple[str, ...] | None  # main question ids; None means every main question
+    folder: Path
+
+    def solution(self, model: str) -> Path:
+        return self.folder / "solutions" / model
+
+    @property
+    def models(self) -> list[str]:
+        root = self.folder / "solutions"
+        return sorted(p.name for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
+
+    def procedure(self, model: str) -> list[Step]:
+        path = self.solution(model) / "procedure.yaml"
+        if not path.exists():
+            raise ChallengeError(f"{self.id}: {model} has no procedure.yaml")
+        raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        steps = []
+        for i, item in enumerate(raw.get("steps", []), start=1):
+            kinds = [k for k in STEP_KINDS if k in item]
+            if "name" not in item or len(kinds) != 1:
+                raise ChallengeError(
+                    f"{self.id}: {model} step {i} needs a name and exactly one of {STEP_KINDS}"
+                )
+            steps.append(Step(str(item["name"]), kinds[0], str(item[kinds[0]])))
+        if not steps:
+            raise ChallengeError(f"{self.id}: {model} procedure.yaml has no steps")
+        return steps
+
+
+def load_challenge(folder: Path) -> Challenge:
+    spec_path = folder / "challenge.yaml"
+    if not spec_path.exists():
+        raise ChallengeError(f"{folder.name}: missing challenge.yaml")
+    raw = yaml.safe_load(spec_path.read_text(encoding="utf-8")) or {}
+    missing = [key for key in REQUIRED if key not in raw]
+    if missing:
+        raise ChallengeError(f"{folder.name}: challenge.yaml is missing {missing}")
+    if raw["id"] != folder.name:
+        raise ChallengeError(f"{folder.name}: id {raw['id']!r} must equal the folder name")
+    if raw["group"] not in GROUPS:
+        raise ChallengeError(f"{folder.name}: group must be one of {GROUPS}")
+    if not (folder / "data.py").exists():
+        raise ChallengeError(f"{folder.name}: missing data.py")
+    questions = []
+    for qid in raw["questions"]:
+        matches = sorted((folder / "questions").glob(f"{qid}_*"))
+        if len(matches) != 1:
+            raise ChallengeError(f"{folder.name}: question {qid!r} needs exactly one folder")
+        questions.append(load_question(matches[0]))
+    regression = raw.get("regression", "all")
+    return Challenge(
+        id=str(raw["id"]),
+        group=str(raw["group"]),
+        title=str(raw["title"]),
+        description=str(raw["description"]).strip(),
+        home_turf=tuple(raw["home_turf"]),
+        seed=int(raw["data"]["seed"]),
+        questions=tuple(questions),
+        regression=None if regression == "all" else tuple(str(q) for q in regression),
+        folder=folder,
+    )
+
+
+def find(challenge_id: str, root: Path = CHALLENGES_DIR) -> Challenge:
+    folder = root / challenge_id
+    if not folder.is_dir():
+        raise ChallengeError(f"no challenge {challenge_id!r} in {root}")
+    return load_challenge(folder)

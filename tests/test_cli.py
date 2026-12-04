@@ -17,16 +17,9 @@ def test_help_lists_every_command(capsys):
         assert command in out
 
 
-@pytest.mark.parametrize(
-    "argv",
-    [
-        ["challenge", "run", "n1_1_admin_merger"],
-        ["challenge", "diff", "n1_1_admin_merger", "obt"],
-    ],
-)
-def test_stubs_exit_not_implemented(argv, capsys):
-    assert cli.main(argv) == cli.NOT_IMPLEMENTED
-    assert "not implemented yet" in capsys.readouterr().err
+def test_unknown_challenge_is_reported(capsys):
+    assert cli.main(["challenge", "diff", "n9_nothing", "kimball"]) == 1
+    assert "no challenge" in capsys.readouterr().err
 
 
 def test_report_without_results_fails(tmp_path, capsys):

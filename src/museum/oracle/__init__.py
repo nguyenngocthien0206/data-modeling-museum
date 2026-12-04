@@ -17,12 +17,18 @@ from museum.questions import Question, Result
 
 
 def landing_connection(landing: Path) -> duckdb.DuckDBPyConnection:
+    """Every source table in the landing as a view, including tables a challenge adds.
+
+    `union_by_name` lets a table gain columns in later extracts (a challenge can extend a
+    source); earlier extracts then read the new columns as null.
+    """
     con = duckdb.connect()
-    for table_name in SCHEMAS:
+    tables = set(SCHEMAS) | {p.name for p in Path(landing).iterdir() if p.is_dir()}
+    for table_name in sorted(tables):
         pattern = (Path(landing) / table_name / "*" / "*.parquet").as_posix()
         con.execute(
-            f"create view landing_{table_name} as "
-            f"select * from read_parquet('{pattern}', hive_partitioning = false)"
+            f"create view landing_{table_name} as select * from read_parquet("
+            f"'{pattern}', hive_partitioning = false, union_by_name = true)"
         )
     return con
 
