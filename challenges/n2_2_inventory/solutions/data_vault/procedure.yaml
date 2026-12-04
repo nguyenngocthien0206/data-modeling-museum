@@ -1,0 +1,4 @@
+# Operational steps after merging the change, in order. Each step is timed.
+steps:
+  - name: load the inventory sources into new vault structures, derive use and cost, build the mart
+    dbt: build --select path:models/data_vault --indirect-selection cautious

@@ -1,0 +1,242 @@
+version: 2
+
+# The EDW core of the 3NF model. Every table is in third normal form: each non-key column
+# depends on the key, the whole key and nothing but the key (per-table notes in
+# docs/checklists/3nf.md, N05). Warehouse keys come from edw_key(); source keys are kept.
+
+models:
+  - name: geo_province
+    columns:
+      - name: province_key
+        data_tests: [unique, not_null]
+      - name: province_code
+        data_tests: [unique, not_null]
+
+  - name: geo_district
+    columns:
+      - name: district_key
+        data_tests: [unique, not_null]
+      - name: province_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('geo_province'), field: province_key}}
+
+  - name: geo_ward
+    columns:
+      - name: ward_key
+        data_tests: [unique, not_null]
+      - name: district_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('geo_district'), field: district_key}}
+
+  - name: channel
+    columns:
+      - name: channel_key
+        data_tests: [unique, not_null]
+
+  - name: membership_tier
+    columns:
+      - name: tier_key
+        data_tests: [unique, not_null]
+
+  - name: product_category
+    columns:
+      - name: category_key
+        data_tests: [unique, not_null]
+
+  - name: store
+    columns:
+      - name: store_key
+        data_tests: [unique, not_null]
+      - name: ward_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('geo_ward'), field: ward_key}}
+
+  - name: store_status_history
+    data_tests:
+      - edw_history_intervals: {arguments: {key: store_key}}
+    columns:
+      - name: store_key
+        data_tests:
+          - relationships: {arguments: {to: ref('store'), field: store_key}}
+
+  - name: customer
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+
+  - name: customer_tier_history
+    data_tests:
+      - edw_history_intervals: {arguments: {key: customer_key}}
+    columns:
+      - name: customer_key
+        data_tests:
+          - relationships: {arguments: {to: ref('customer'), field: customer_key}}
+      - name: tier_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('membership_tier'), field: tier_key}}
+
+  - name: customer_address_history
+    data_tests:
+      - edw_history_intervals: {arguments: {key: customer_key}}
+    columns:
+      - name: customer_key
+        data_tests:
+          - relationships: {arguments: {to: ref('customer'), field: customer_key}}
+      - name: ward_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('geo_ward'), field: ward_key}}
+
+  - name: product
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+      - name: category_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('product_category'), field: category_key}}
+
+  - name: product_price_history
+    data_tests:
+      - edw_history_intervals: {arguments: {key: product_key}}
+    columns:
+      - name: product_key
+        data_tests:
+          - relationships: {arguments: {to: ref('product'), field: product_key}}
+
+  - name: promotion
+    columns:
+      - name: promotion_key
+        data_tests: [unique, not_null]
+
+  - name: employee
+    columns:
+      - name: employee_key
+        data_tests: [unique, not_null]
+
+  - name: employee_assignment_history
+    data_tests:
+      - edw_history_intervals: {arguments: {key: employee_key}}
+    columns:
+      - name: employee_key
+        data_tests:
+          - relationships: {arguments: {to: ref('employee'), field: employee_key}}
+      - name: home_store_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('store'), field: store_key}}
+
+  - name: sales_order
+    data_tests:
+      - unique_key: {arguments: {columns: [order_key, load_date]}}
+      - edw_one_current_version: {arguments: {columns: [order_key]}}
+    columns:
+      - name: store_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('store'), field: store_key}}
+      - name: customer_key
+        data_tests:
+          - relationships: {arguments: {to: ref('customer'), field: customer_key}}
+      - name: cashier_employee_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('employee'), field: employee_key}}
+      - name: channel_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('channel'), field: channel_key}}
+
+  - name: order_line
+    data_tests:
+      - unique_key: {arguments: {columns: [order_key, line_no, load_date]}}
+      - edw_one_current_version: {arguments: {columns: [order_key, line_no]}}
+    columns:
+      - name: order_key
+        data_tests:
+          - relationships: {arguments: {to: ref('sales_order'), field: order_key}}
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('product'), field: product_key}}
+
+  - name: order_promotion
+    data_tests:
+      - unique_key: {arguments: {columns: [order_key, promotion_key, load_date]}}
+      - edw_one_current_version: {arguments: {columns: [order_key, promotion_key]}}
+    columns:
+      - name: order_key
+        data_tests:
+          - relationships: {arguments: {to: ref('sales_order'), field: order_key}}
+      - name: promotion_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('promotion'), field: promotion_key}}
+
+  - name: shift
+    data_tests:
+      - unique_key: {arguments: {columns: [shift_key, load_date]}}
+      - edw_one_current_version: {arguments: {columns: [shift_key]}}
+    columns:
+      - name: store_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('store'), field: store_key}}
+      - name: employee_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('employee'), field: employee_key}}
+
+  - name: ingredient
+    columns:
+      - name: ingredient_key
+        data_tests: [unique, not_null]
+
+  - name: recipe
+    data_tests:
+      - unique_key: {arguments: {columns: [product_key, ingredient_key, effective_from]}}
+    columns:
+      - name: product_key
+        data_tests:
+          - relationships: {arguments: {to: ref('product'), field: product_key}}
+      - name: ingredient_key
+        data_tests:
+          - relationships: {arguments: {to: ref('ingredient'), field: ingredient_key}}
+
+  - name: goods_receipt
+    data_tests:
+      - unique_key: {arguments: {columns: [goods_receipt_key, load_date]}}
+      - edw_one_current_version: {arguments: {columns: [goods_receipt_key]}}
+    columns:
+      - name: store_key
+        data_tests:
+          - relationships: {arguments: {to: ref('store'), field: store_key}}
+      - name: ingredient_key
+        data_tests:
+          - relationships: {arguments: {to: ref('ingredient'), field: ingredient_key}}
+
+  - name: stock_count
+    data_tests:
+      - unique_key: {arguments: {columns: [store_key, ingredient_key, counted_at]}}
+    columns:
+      - name: store_key
+        data_tests:
+          - relationships: {arguments: {to: ref('store'), field: store_key}}
+      - name: ingredient_key
+        data_tests:
+          - relationships: {arguments: {to: ref('ingredient'), field: ingredient_key}}
+
+  - name: waste
+    columns:
+      - name: waste_key
+        data_tests: [unique, not_null]
+      - name: store_key
+        data_tests:
+          - relationships: {arguments: {to: ref('store'), field: store_key}}
+      - name: ingredient_key
+        data_tests:
+          - relationships: {arguments: {to: ref('ingredient'), field: ingredient_key}}
