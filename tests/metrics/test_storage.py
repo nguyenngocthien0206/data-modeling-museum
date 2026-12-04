@@ -1,4 +1,4 @@
-"""Storage does not depend on build history: rebuilding a model leaves its size unchanged."""
+"""Storage hardly depends on build history: rebuilding a model moves it by at most one block."""
 
 import shutil
 
@@ -6,7 +6,12 @@ from museum.metrics import storage
 from museum.warehouse import Paths, run_dbt
 
 
-def test_rebuilding_a_model_does_not_change_its_storage(small_kimball, tmp_path):
+def test_rebuilding_a_model_moves_storage_by_at_most_one_block(small_kimball, tmp_path):
+    """The compact size is stable to one block; the raw file is what grows with rebuilds.
+
+    A byte-exact comparison is wrong: dbt builds in parallel, so a rebuilt table's row order,
+    and with it the compressed size, can change slightly (one block on another machine).
+    """
     shutil.copytree(small_kimball.warehouse, tmp_path / "warehouse")
     paths = Paths(landing=small_kimball.landing, warehouse=tmp_path / "warehouse")
 
@@ -15,7 +20,8 @@ def test_rebuilding_a_model_does_not_change_its_storage(small_kimball, tmp_path)
         run_dbt(["run", "--select", "path:models/kimball", "--full-refresh"], paths)
     after = storage.measure("kimball", paths)
 
-    assert after["file_bytes"] == before["file_bytes"]
+    block = before["block_size"]
+    assert abs(after["file_bytes"] - before["file_bytes"]) <= block
     assert after["layers"] == before["layers"]
     # The raw file is what grows: freed blocks stay in it.
     assert after["raw_file_bytes"] >= before["raw_file_bytes"]

@@ -6,6 +6,11 @@ build history. The size reported is therefore that of a compact copy (every tabl
 into a new file), which is what the model occupies after a fresh load. The raw file size and
 its free blocks are kept next to it, apart, so fragmentation stays visible.
 
+The compact size is exact to about one block (256 KiB), not to the byte: dbt builds tables
+in parallel, so a rebuilt table can hold its rows in a slightly different order, compress to
+a slightly different size and round to a different number of blocks. The copy itself runs on
+one thread so it adds no noise of its own.
+
 A table's layer is the folder under the model in dbt's node path (`core`, `mart`,
 `raw_vault`, ...), read from the dbt manifest; a model with one layer has layer null.
 """
@@ -40,6 +45,7 @@ def compact_size(database: Path) -> int:
     with tempfile.TemporaryDirectory() as scratch:
         copy = Path(scratch) / "compact.duckdb"
         with duckdb.connect() as con:
+            con.execute("set threads = 1")
             con.execute(f"attach '{database.as_posix()}' as source (read_only)")
             con.execute(f"attach '{copy.as_posix()}' as compact")
             con.execute("copy from database source to compact")
