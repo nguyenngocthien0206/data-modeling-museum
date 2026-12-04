@@ -1,7 +1,7 @@
 """A challenge lives in `challenges/<id>/` (design 10.1).
 
 challenge.yaml     what changes, the home-turf claims, new and regression questions
-data.py            `extend(landing, seed)`: new extracts after the base period
+data.py            `extend(landing, seed, scale)`: new extracts after the base period
 questions/         new questions, each with question.yaml, oracle.sql, <model>.sql
 solutions/<model>/ overlay (models/, macros/, tests/, questions/), deleted.txt,
                    procedure.yaml (the operational steps), notes.md
@@ -47,6 +47,12 @@ class Challenge:
 
     def solution(self, model: str) -> Path:
         return self.folder / "solutions" / model
+
+    @property
+    def shared(self) -> Path | None:
+        """An overlay every model needs alike (for example staging); None if there is none."""
+        folder = self.folder / "shared"
+        return folder if folder.is_dir() else None
 
     @property
     def models(self) -> list[str]:

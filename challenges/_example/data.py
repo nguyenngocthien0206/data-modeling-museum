@@ -16,7 +16,7 @@ CHANGED_AT = datetime(2025, 7, 1, 8, 0)
 INCREASE = 5000
 
 
-def extend(landing: Path, seed: int) -> None:
+def extend(landing: Path, seed: int, scale: str) -> None:
     pattern = (landing / "product" / "*" / "*.parquet").as_posix()
     with duckdb.connect() as con:
         cursor = con.execute(

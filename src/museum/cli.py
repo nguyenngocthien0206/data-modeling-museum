@@ -80,7 +80,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--data-dir", type=Path, default=Path("data"), help="root of data/<scale>")
     diff = challenge_commands.add_parser("diff", help="print a model's diff for a challenge")
     diff.add_argument("challenge_id")
-    diff.add_argument("model", choices=MODELS[1:])
+    diff.add_argument("model", choices=[*MODELS[1:], "shared"])
 
     report = commands.add_parser("report", help="generate result tables and charts")
     _add_scale(report)
@@ -186,17 +186,14 @@ def run_all(args: argparse.Namespace) -> int:
 
 
 def run_challenge(args: argparse.Namespace) -> int:
-    from museum.challenges import ChallengeError, find, overlay
-    from museum.challenges.run import REPO, run, write
+    from museum.challenges import ChallengeError, find
+    from museum.challenges.run import model_diff, run, write
     from museum.warehouse import BuildError
 
     try:
         challenge = find(args.challenge_id)
         if args.action == "diff":
-            solution = challenge.solution(args.model)
-            if not solution.is_dir():
-                raise ChallengeError(f"{challenge.id} has no solution for {args.model}")
-            print(overlay.unified_diff(solution, REPO), end="")
+            print(model_diff(challenge, args.model), end="")
             return 0
         models = [args.model] if args.model else challenge.models
         if not models:
