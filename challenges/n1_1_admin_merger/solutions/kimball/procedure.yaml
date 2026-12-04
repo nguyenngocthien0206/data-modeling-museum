@@ -1,0 +1,6 @@
+# Operational steps after merging the change, in order. Each step is timed.
+steps:
+  - name: rebuild geography and stores with both boundary hierarchies
+    dbt: build --select dim_geography dim_store --full-refresh --indirect-selection cautious
+  - name: load the three months of new extracts
+    dbt: build --select path:models/kimball path:tests/kimball --indirect-selection cautious
