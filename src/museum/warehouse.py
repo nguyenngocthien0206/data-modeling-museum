@@ -56,7 +56,12 @@ class BuildError(RuntimeError):
     """dbt reported a failure."""
 
 
-def run_dbt(command: list[str], paths: Paths, as_of: date | None = None) -> dict:
+def run_dbt(
+    command: list[str],
+    paths: Paths,
+    as_of: date | None = None,
+    project_dir: Path = PROJECT_DIR,
+) -> dict:
     """Run dbt in its own process and return its `run_results.json`.
 
     dbt-duckdb keeps its DuckDB connection open for the life of the process, so running it
@@ -80,9 +85,9 @@ def run_dbt(command: list[str], paths: Paths, as_of: date | None = None) -> dict
         "import sys; from dbt.cli.main import cli; sys.exit(cli())",
         *command,
         "--project-dir",
-        str(PROJECT_DIR),
+        str(project_dir),
         "--profiles-dir",
-        str(PROJECT_DIR),
+        str(project_dir),
         "--target-path",
         str(dbt_dir / "target"),
         "--log-path",

@@ -63,8 +63,21 @@ def full_build(model: str, paths: Paths) -> dict:
     return _record(model, "full", None, built, wall)
 
 
+def _columns(con, database: str, schema: str, table: str) -> list[tuple]:
+    return con.execute(
+        """select column_name, data_type from duckdb_columns()
+           where database_name = ? and schema_name = ? and table_name = ?
+           order by column_index""",
+        [database, schema, table],
+    ).fetchall()
+
+
 def rows_changed(before: Path, after: Path) -> int:
-    """Rows in `after` that are not in `before` (new or different), over every table."""
+    """Rows in `after` that are not in `before` (new or different), over every table.
+
+    A table whose columns changed (a challenge adds one) was rewritten in full, so all its
+    rows count.
+    """
     with duckdb.connect() as con:
         con.execute(f"attach '{before.as_posix()}' as before (read_only)")
         con.execute(f"attach '{after.as_posix()}' as after (read_only)")
@@ -80,7 +93,10 @@ def rows_changed(before: Path, after: Path) -> int:
         changed = 0
         for schema, table in tables:
             name = f'"{schema}"."{table}"'
-            if (schema, table) in existing:
+            same_shape = (schema, table) in existing and _columns(
+                con, "after", schema, table
+            ) == _columns(con, "before", schema, table)
+            if same_shape:
                 sql = f"select count(*) from (from after.{name} except all from before.{name})"
             else:
                 sql = f"select count(*) from after.{name}"
