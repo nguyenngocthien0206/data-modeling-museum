@@ -1,0 +1,4 @@
+# Operational steps after merging the change, in order. Each step is timed.
+steps:
+  - name: load the merger and the three months of new extracts
+    dbt: build --select path:models/3nf path:tests/3nf --indirect-selection cautious
