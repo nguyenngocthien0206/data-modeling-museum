@@ -1,0 +1,6 @@
+# Operational steps after merging the change, in order. Each step is timed.
+steps:
+  - name: rebuild the product dimension with the new column
+    dbt: run --select dim_product --full-refresh
+  - name: daily load of the new extract
+    dbt: run --select path:models/kimball

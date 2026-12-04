@@ -1,0 +1,12 @@
+id: x01
+title: Products per price band
+description: >
+  How many products sit in each price band, by their current list price?
+grain: one row per price band with at least one product
+keys: [price_band]
+columns:
+  price_band: low (under 40,000 VND), mid (40,000 to 59,999) or high (60,000 and more) (text)
+  products: number of products in the band (integer)
+rules:
+  - The current list price is the one on the product's newest version.
+  - Every product counts, active or not.
