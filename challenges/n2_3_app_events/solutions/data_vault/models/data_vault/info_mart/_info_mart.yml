@@ -1,0 +1,134 @@
+version: 2
+
+# The Data Vault information mart: a star built from the business vault (PITs, bridge) and
+# the raw vault satellites. Atomic grain, no question-specific aggregates.
+
+models:
+  - name: dv_dim_date
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: dv_dim_channel
+    columns:
+      - name: channel_key
+        data_tests: [unique, not_null]
+
+  - name: dv_dim_promotion
+    columns:
+      - name: promotion_key
+        data_tests: [unique, not_null]
+
+  - name: dv_dim_store
+    data_tests:
+      - dv_valid_intervals: {arguments: {key: store_id}}
+    columns:
+      - name: store_key
+        data_tests: [unique, not_null]
+      - name: province_name
+        data_tests: [not_null]
+
+  - name: dv_dim_product
+    data_tests:
+      - dv_valid_intervals: {arguments: {key: product_id}}
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+
+  - name: dv_dim_employee
+    data_tests:
+      - dv_valid_intervals: {arguments: {key: employee_id}}
+    columns:
+      - name: employee_key
+        data_tests: [unique, not_null]
+
+  - name: dv_dim_customer
+    data_tests:
+      - dv_valid_intervals: {arguments: {key: customer_id}}
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+      - name: tier_code
+        data_tests: [not_null]
+
+  - name: dv_bridge_promotion_group
+    data_tests:
+      - dv_unique_key:
+          arguments: {columns: [promotion_group_key, promotion_key]}
+    columns:
+      - name: promotion_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dv_dim_promotion'), field: promotion_key}}
+
+  - name: dv_fct_sales_line
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [order_id, line_no]}}
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dv_dim_date'), field: date_key}}
+      - name: store_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dv_dim_store'), field: store_key}}
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dv_dim_customer'), field: customer_key}}
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dv_dim_product'), field: product_key}}
+      - name: employee_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dv_dim_employee'), field: employee_key}}
+      - name: channel_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dv_dim_channel'), field: channel_key}}
+      - name: promotion_group_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dv_bridge_promotion_group'), field: promotion_group_key}
+
+  - name: dv_fct_shift
+    columns:
+      - name: shift_id
+        data_tests: [unique, not_null]
+      - name: store_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dv_dim_store'), field: store_key}}
+      - name: employee_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dv_dim_employee'), field: employee_key}}
+
+  - name: dv_dim_app_device
+    columns:
+      - name: device_key
+        data_tests: [unique, not_null]
+
+  - name: dv_fct_app_event
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: store_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dv_dim_store'), field: store_key}}
+      - name: device_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dv_dim_app_device'), field: device_key}}
+
+  - name: dv_fct_app_session
+    columns:
+      - name: session_id
+        data_tests: [unique, not_null]
+      - name: store_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dv_dim_store'), field: store_key}}
