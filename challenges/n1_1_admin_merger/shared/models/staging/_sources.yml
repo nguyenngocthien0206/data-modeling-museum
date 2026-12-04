@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: landing
+    description: Daily extracts of the simulated POS, one parquet part or more per load date. Columns are matched by name, because a source table can gain columns over time (wards gained province_code in the 2025 merger).
+    config:
+      external_location: "read_parquet('{{ env_var('MUSEUM_LANDING_DIR') }}/{name}/*/*.parquet', hive_partitioning = false, union_by_name = true)"
+    tables:
+      - name: province
+      - name: district
+      - name: ward
+      - name: store
+      - name: channel
+      - name: membership_tier
+      - name: customer
+      - name: product_category
+      - name: product
+      - name: promotion
+      - name: employee
+      - name: shift
+      - name: sales_order
+      - name: order_line
+      - name: order_promotion
+      - name: admin_unit_mapping

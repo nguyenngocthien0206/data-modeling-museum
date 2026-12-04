@@ -1,0 +1,16 @@
+id: c02
+title: Net revenue per province of the store, under the new boundaries
+description: >
+  Net revenue over the whole timeline per province as it is from 1 July 2025, including
+  orders placed before the merger, restated through the mapping.
+grain: one row per post-merger province with at least one completed order
+keys: [province_code]
+columns:
+  province_code: province code after the merger (the absorbing province keeps its code) (text)
+  province_name: its name (text)
+  net_revenue: gross line amounts minus promotion discounts, in VND (integer)
+rules:
+  - Use the final version of every order, line and order promotion; completed orders only.
+  - The store's ward at the order time comes from the store version whose updated_at is the latest one at or before ordered_at.
+  - An old ward reaches its new province through the mapping to its new ward; a new ward carries its province directly.
+  - Totals over all provinces equal those of c01.
