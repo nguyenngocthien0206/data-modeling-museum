@@ -337,18 +337,19 @@ challenges/n1_1_admin_merger/
 3. Apply the overlay and compute the diff with difflib: files changed, models touched, lines added and removed, additive share (added lines over all changed lines).
 4. Run `procedure.yaml` step by step, timing each step and counting rows reprocessed. This is the backfill cost.
 5. Run the new questions and every old question against oracles recomputed on the extended data. Report which old questions still pass and whether their SQL had to change.
+6. Optionally, report the storage of the tables the solution names, and replay the last days one daily load at a time, as in 9.3.
 
 `museum challenge diff <id> <model>` prints the logical diff for review. Overlays hold full file copies, so a GitHub PR shows more lines than the real change; reviewers use this command.
 
 File formats:
 
-- `challenge.yaml`: `id` (the folder name), `group` (`business_change`, `extension` or `governance`), `title`, `description`, `home_turf` (models and the claim the challenge tests), `data.seed`, `questions` (ids of the new questions in `questions/`) and `regression` (`all`, or a list of main question ids).
+- `challenge.yaml`: `id` (the folder name), `group` (`business_change`, `extension` or `governance`), `title`, `description`, `home_turf` (models and the claim the challenge tests), `data.seed`, `questions` (ids of the new questions in `questions/`), `regression` (`all`, or a list of main question ids) and optionally `incremental_days` (how many last days to replay one daily load at a time after the procedure, for challenges whose daily cost matters).
 - `data.py`: a function `extend(landing, seed, scale)` that writes new extracts after the base period with the generator's `LandingWriter`. It may only add files; the runner fails the run if an existing extract changes.
 - Overlay folders: `models/`, `macros/` and `tests/` land in `warehouse/`, `questions/` in `questions/`. `deleted.txt` lists removed files with the same paths.
 - `shared/` (optional): an overlay every model needs alike, such as staging when the source schema changes. The runner applies it before the model's overlay and reports its diff once, apart (`shared_diff`); each model's diff is measured on top of it, so it holds only that model's work. `museum challenge diff <id> shared` prints it.
-- `procedure.yaml`: `steps`, each with a `name` and either `dbt` (arguments for dbt, run in the workspace) or `sql` (a file in the solution folder, run on the model's DuckDB file). Each step records wall time, dbt nodes and rows changed in the model's file (a table whose columns changed counts all its rows).
+- `procedure.yaml`: `steps`, each with a `name` and either `dbt` (arguments for dbt, run in the workspace) or `sql` (a file in the solution folder, run on the model's DuckDB file). Each step records wall time, dbt nodes and rows changed in the model's file (a table whose columns changed counts all its rows). Optionally `measured_tables`: tables of the model whose compact size and rows the result reports (the structures a challenge adds, for example an event table).
 - Before the procedure the runner recreates the staging views over the extended landing; that setup is not timed. The workspace starts from the model's built files in `data/<scale>/warehouse/`, so `museum build` must have run.
-- Result: `data/<scale>/challenges/<id>/<model>.json` with the diff metrics, every changed file, the procedure steps and the regression (per question and layer: correct or not, new or main, and whether the model had to override its answer file).
+- Result: `data/<scale>/challenges/<id>/<model>.json` with the diff metrics, every changed file, the procedure steps, the storage of the measured tables, the daily replay and the regression (per question and layer: correct or not, new or main, and whether the model had to override its answer file).
 - `challenges/_example/` is a small challenge, solved for Kimball only, that the tests use to exercise the framework. It is not part of the findings.
 
 Challenges are independent. Each is applied to the frozen base only.

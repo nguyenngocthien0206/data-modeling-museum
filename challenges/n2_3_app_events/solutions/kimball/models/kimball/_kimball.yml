@@ -1,0 +1,197 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar dimension, one row per day from 2019 through 2026.
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: dim_channel
+    description: Sales channel, type 1.
+    columns:
+      - name: channel_key
+        data_tests: [unique, not_null]
+
+  - name: dim_promotion
+    description: Promotion campaigns, type 1, plus the "no promotion" member (key -1).
+    columns:
+      - name: promotion_key
+        data_tests: [unique, not_null]
+
+  - name: dim_geography
+    description: Ward-grain geography, type 2. Flattened into dim_store and dim_customer.
+    data_tests:
+      - kimball_scd2_intervals:
+          arguments:
+            key: ward_code
+    columns:
+      - name: geography_key
+        data_tests: [unique, not_null]
+      - name: district_name
+        data_tests: [not_null]
+      - name: province_name
+        data_tests: [not_null]
+
+  - name: dim_store
+    description: Stores, type 2 on every attribute, geography flattened in.
+    data_tests:
+      - kimball_scd2_intervals:
+          arguments:
+            key: store_id
+    columns:
+      - name: store_key
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [planned, open, closed]
+
+  - name: dim_product
+    description: Products, type 2 on every attribute including the list price.
+    data_tests:
+      - kimball_scd2_intervals:
+          arguments:
+            key: product_id
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+
+  - name: dim_customer
+    description: >
+      Members, type 2 on tier and address (geography flattened in), type 1 on personal
+      attributes; the guest row has key -1.
+    data_tests:
+      - kimball_scd2_intervals:
+          arguments:
+            key: customer_id
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+
+  - name: dim_employee
+    description: Employees, type 2 on role, home store and employment dates.
+    data_tests:
+      - kimball_scd2_intervals:
+          arguments:
+            key: employee_id
+    columns:
+      - name: employee_key
+        data_tests: [unique, not_null]
+
+  - name: fct_sales_line
+    description: >
+      Grain: one row per order line (final version). Measures: quantity, gross, allocated
+      discount, net. Order number is a degenerate dimension.
+    data_tests:
+      - unique_key:
+          arguments:
+            columns: [order_id, line_no]
+    columns:
+      - name: date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: store_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: employee_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_employee')
+                field: employee_key
+      - name: channel_key
+        data_tests: [not_null]
+      - name: promotion_group_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('bridge_promotion_group')
+                field: promotion_group_key
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [completed, voided]
+
+  - name: bridge_promotion_group
+    description: >
+      Promotion groups (the promotions of one order) with weighting factors that sum to 1.
+      Group -1 is "no promotion".
+    data_tests:
+      - unique_key:
+          arguments:
+            columns: [promotion_group_key, promotion_key]
+
+  - name: fct_shift
+    description: "Grain: one row per worked shift (one employee), final version."
+    columns:
+      - name: shift_id
+        data_tests: [unique, not_null]
+      - name: store_key
+        data_tests: [not_null]
+      - name: employee_key
+        data_tests: [not_null]
+
+  - name: dim_app_device
+    description: App devices, type 1, with the member who first logged in on each (-1 if none).
+    columns:
+      - name: device_key
+        data_tests: [unique, not_null]
+      - name: device_id
+        data_tests: [unique, not_null]
+
+  - name: fct_app_event
+    description: "Grain: one app event (a tap), newest landed version."
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [view_menu, add_to_cart, remove_from_cart, checkout]
+      - name: store_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_store'), field: store_key}}
+      - name: device_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_app_device'), field: device_key}}
+
+  - name: fct_app_session
+    description: "Grain: one app session, with its funnel steps counted."
+    columns:
+      - name: session_id
+        data_tests: [unique, not_null]
+      - name: store_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_store'), field: store_key}}
+      - name: device_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_app_device'), field: device_key}}

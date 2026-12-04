@@ -1,0 +1,18 @@
+id: n2_3_app_events
+group: extension
+title: App event log
+description: >
+  From 2025-07-01 the chain's ordering app logs every tap: product views, add to cart, remove
+  from cart, checkout. About ten times the order lines of the same days. Half of the
+  completed takeaway orders are placed in the app, and their checkout carries the order id.
+  Members often browse logged out on their own device. The new questions are about funnels,
+  abandoned carts and the road to a member's first app purchase. The main questions keep
+  their meaning.
+home_turf:
+  - model: obt
+    claim: High-volume events in one wide table, scanned on a columnar engine, with the fewest joins.
+data:
+  seed: 20250704
+questions: [e01, e02, e03]
+regression: all
+incremental_days: 7

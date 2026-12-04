@@ -1,0 +1,21 @@
+id: e01
+title: App funnel per store and week
+description: >
+  Of the app sessions at each store, how many viewed a product, added to the cart, checked
+  out, and ended in an order? A session belongs to the week it started in.
+grain: one row per store and week with at least one app session
+keys: [store_id, week_start]
+columns:
+  store_id: the session's store, from the source (integer)
+  week_start: Monday of the week of the session's first event (date)
+  sessions: app sessions (integer)
+  viewed: sessions with at least one view_menu (integer)
+  added: sessions with at least one add_to_cart (integer)
+  checked_out: sessions with at least one checkout (integer)
+  ordered: sessions with a checkout whose order_id is a completed order (integer)
+  conversion_rate: ordered divided by sessions (ratio)
+rules:
+  - Use the newest landed version of every event (an event id lands once, late or on time).
+  - Orders are the final version from the sales source; completed orders only.
+  - conversion_rate is compared after rounding to 6 decimals.
+ratio_decimals: 6

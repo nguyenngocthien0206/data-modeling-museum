@@ -29,6 +29,8 @@ def test_the_example_challenge_loads():
     assert [q.id for q in challenge.questions] == ["x01"]
     assert challenge.regression is None
     assert [s.kind for s in challenge.procedure("kimball")] == ["dbt", "dbt"]
+    assert challenge.incremental_days == 1
+    assert challenge.measured_tables("kimball") == ["dim_product"]
 
 
 @pytest.mark.parametrize(

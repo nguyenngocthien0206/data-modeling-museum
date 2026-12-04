@@ -54,6 +54,23 @@ def compact_size(database: Path) -> int:
         return copy.stat().st_size
 
 
+def tables_size(database: Path, tables: list[str]) -> dict:
+    """Compact size and rows of some tables of `database` only, copied into a new file."""
+    with tempfile.TemporaryDirectory() as scratch:
+        copy = Path(scratch) / "tables.duckdb"
+        with duckdb.connect() as con:
+            con.execute("set threads = 1")
+            con.execute(f"attach '{database.as_posix()}' as source (read_only)")
+            con.execute(f"attach '{copy.as_posix()}' as compact")
+            rows = {}
+            for table in tables:
+                con.execute(f'create table compact."{table}" as from source."{table}"')
+                rows[table] = con.execute(f'select count(*) from compact."{table}"').fetchone()[0]
+            con.execute("checkpoint compact")
+            con.execute("detach compact")
+        return {"compact_bytes": copy.stat().st_size, "rows": rows}
+
+
 def measure(model: str, paths: Paths) -> dict:
     database = paths.database(model)
     if not database.exists():

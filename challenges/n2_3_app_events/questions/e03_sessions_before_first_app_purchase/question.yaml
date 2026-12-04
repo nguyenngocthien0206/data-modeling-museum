@@ -1,0 +1,18 @@
+id: e03
+title: Sessions before a member's first app purchase
+description: >
+  How many app sessions does a member need before buying in the app for the first time?
+  Members often browse logged out, so a device is tied to the member who logged in on it,
+  and the device's anonymous sessions count as that member's.
+grain: one row per member with at least one app purchase
+keys: [customer_id]
+columns:
+  customer_id: member key from the source (integer)
+  first_purchase_at: event_at of the checkout of the member's first app purchase (timestamp)
+  sessions_before: the member's sessions that started before the session of that purchase (integer)
+  anonymous_sessions_before: of those, sessions without a login, found through the device (integer)
+rules:
+  - A device belongs to the member of its earliest logged-in event (customer_id not null); a device nobody logged in on belongs to nobody.
+  - A session belongs to its logged-in member, else to the owner of its device.
+  - An app purchase is a checkout whose order_id is a completed order; the first is the earliest by event_at among the member's sessions.
+  - A session starts at its first event.

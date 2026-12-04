@@ -12,3 +12,4 @@ data:
   seed: 7
 questions: [x01]
 regression: all
+incremental_days: 1

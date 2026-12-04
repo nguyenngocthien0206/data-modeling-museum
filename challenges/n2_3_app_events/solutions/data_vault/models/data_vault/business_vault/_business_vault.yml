@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: pit_customer
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [customer_hk, snapshot_date]}}
+  - name: pit_product
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [product_hk, snapshot_date]}}
+  - name: pit_store
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [store_hk, snapshot_date]}}
+  - name: bridge_order_line
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [order_line_hk]}}
+    columns:
+      - name: store_hk
+        data_tests: [not_null]
+      - name: employee_hk
+        data_tests: [not_null]
+  - name: bv_device_owner
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [app_device_hk]}}
+  - name: bridge_app_session
+    data_tests:
+      - dv_unique_key: {arguments: {columns: [app_session_hk]}}
+    columns:
+      - name: store_hk
+        data_tests: [not_null]

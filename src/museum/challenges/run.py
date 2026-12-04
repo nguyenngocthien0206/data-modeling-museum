@@ -12,6 +12,9 @@
    changed in the model's file. This is the cost of carrying out the change.
 5. Run the new questions and the main questions against oracles recomputed on the
    extended data, recording which answer files the solution had to override.
+6. If the solution names `measured_tables`, report their compact size and rows. If the
+   challenge sets `incremental_days`, replay that many last days one daily load at a time
+   (as `museum bench` does) and record each day's time and rows changed.
 
 Nothing outside the workspace is written except the result JSON.
 """
@@ -33,14 +36,16 @@ import duckdb
 
 from museum.challenges import overlay
 from museum.challenges.spec import Challenge, ChallengeError
+from museum.metrics import build_time
 from museum.metrics.build_time import rows_changed
 from museum.metrics.results import environment
+from museum.metrics.storage import tables_size
 from museum.questions import discover
 from museum.questions.runner import verify
 from museum.warehouse import PROJECT_DIR, Paths, run_dbt
 
 REPO = PROJECT_DIR.parent
-RESULT_VERSION = 1
+RESULT_VERSION = 2
 
 
 def copy_repository(target: Path) -> None:
@@ -180,6 +185,14 @@ def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
         ]
         verdicts = verify(paths, model, questions=[*challenge.questions, *main])
 
+        measured = challenge.measured_tables(model)
+        storage = tables_size(paths.database(model), measured) if measured else None
+        daily = (
+            build_time.incremental(model, paths, challenge.incremental_days, project)
+            if challenge.incremental_days
+            else []
+        )
+
     overridden = {c.path for c in found if c.path.startswith("questions/")}
     new_ids = {q.id for q in challenge.questions}
     return {
@@ -196,6 +209,8 @@ def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
         "shared_diff": overlay.metrics(shared_found).as_dict() if shared else None,
         "shared_changes": [c.__dict__ for c in shared_found],
         "procedure": steps,
+        "storage": storage,
+        "incremental": daily,
         "regression": [
             {
                 "question": v.question.id,

@@ -4,7 +4,11 @@ challenge.yaml     what changes, the home-turf claims, new and regression questi
 data.py            `extend(landing, seed, scale)`: new extracts after the base period
 questions/         new questions, each with question.yaml, oracle.sql, <model>.sql
 solutions/<model>/ overlay (models/, macros/, tests/, questions/), deleted.txt,
-                   procedure.yaml (the operational steps), notes.md
+                   procedure.yaml (the operational steps, and optionally the
+                   `measured_tables` whose storage is reported), notes.md
+
+challenge.yaml may set `incremental_days`: after the procedure, the last days are replayed
+one daily load at a time, as `museum bench` does for the base models.
 """
 
 from __future__ import annotations
@@ -44,6 +48,7 @@ class Challenge:
     questions: tuple[Question, ...]
     regression: tuple[str, ...] | None  # main question ids; None means every main question
     folder: Path
+    incremental_days: int = 0
 
     def solution(self, model: str) -> Path:
         return self.folder / "solutions" / model
@@ -59,11 +64,18 @@ class Challenge:
         root = self.folder / "solutions"
         return sorted(p.name for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
 
-    def procedure(self, model: str) -> list[Step]:
+    def _procedure_file(self, model: str) -> dict:
         path = self.solution(model) / "procedure.yaml"
         if not path.exists():
             raise ChallengeError(f"{self.id}: {model} has no procedure.yaml")
-        raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+
+    def measured_tables(self, model: str) -> list[str]:
+        """Tables of the model whose storage the result reports (none by default)."""
+        return [str(t) for t in self._procedure_file(model).get("measured_tables", [])]
+
+    def procedure(self, model: str) -> list[Step]:
+        raw = self._procedure_file(model)
         steps = []
         for i, item in enumerate(raw.get("steps", []), start=1):
             kinds = [k for k in STEP_KINDS if k in item]
@@ -108,6 +120,7 @@ def load_challenge(folder: Path) -> Challenge:
         questions=tuple(questions),
         regression=None if regression == "all" else tuple(str(q) for q in regression),
         folder=folder,
+        incremental_days=int(raw.get("incremental_days", 0)),
     )
 
 
