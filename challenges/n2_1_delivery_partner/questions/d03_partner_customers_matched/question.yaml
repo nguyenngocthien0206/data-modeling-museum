@@ -1,0 +1,14 @@
+id: d03
+title: Partner customers matched to members
+description: >
+  How many partner customers there are, how many of them are members of the chain, and how
+  many are new to it.
+grain: one row
+keys: [source]
+columns:
+  source: delivery_partner (text)
+  partner_customers: distinct partner customers (integer)
+  matched_to_members: partner customers whose normalized phone is a member's (integer)
+  new_customers: partner customers who are not members (integer)
+rules:
+  - Phones are compared after normalization, as in d02.

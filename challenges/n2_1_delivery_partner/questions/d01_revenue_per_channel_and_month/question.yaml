@@ -1,0 +1,15 @@
+id: d01
+title: Net revenue per channel and month, delivery included
+description: >
+  Net revenue per sales channel and calendar month over the whole timeline: dine-in and
+  takeaway at the point of sale, and delivery through the partner app.
+grain: one row per month and channel with at least one completed order
+keys: [month_start, channel_code]
+columns:
+  month_start: first day of the month of the order time (date)
+  channel_code: dine_in, takeaway or delivery (text)
+  net_revenue: completed orders, gross line amounts minus promotion discounts, in VND (integer)
+rules:
+  - Use the final version of every order and line of both sources.
+  - POS orders count when completed; partner orders when completed (a later cancellation removes the order).
+  - Partner orders carry no promotions; their net revenue is the sum of their line amounts.
