@@ -4,3 +4,4 @@ steps:
     dbt: run --select dim_product --full-refresh
   - name: daily load of the new extract
     dbt: run --select path:models/kimball
+measured_tables: [dim_product]

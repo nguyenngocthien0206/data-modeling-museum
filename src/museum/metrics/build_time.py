@@ -23,7 +23,7 @@ from pathlib import Path
 
 import duckdb
 
-from museum.warehouse import Paths, run_dbt
+from museum.warehouse import PROJECT_DIR, Paths, run_dbt
 
 INCREMENTAL_DAYS = 7
 
@@ -39,9 +39,11 @@ def _select(model: str) -> list[str]:
     return ["--select", f"path:models/{model}"]
 
 
-def _timed_run(command: list[str], paths: Paths, as_of: date | None) -> tuple[dict, float]:
+def _timed_run(
+    command: list[str], paths: Paths, as_of: date | None, project_dir: Path = PROJECT_DIR
+) -> tuple[dict, float]:
     start = time.perf_counter()
-    results = run_dbt(command, paths, as_of)
+    results = run_dbt(command, paths, as_of, project_dir)
     return results, round(time.perf_counter() - start, 3)
 
 
@@ -104,20 +106,23 @@ def rows_changed(before: Path, after: Path) -> int:
     return changed
 
 
-def incremental(model: str, paths: Paths, days: int = INCREMENTAL_DAYS) -> list[dict]:
+def incremental(
+    model: str, paths: Paths, days: int = INCREMENTAL_DAYS, project_dir: Path = PROJECT_DIR
+) -> list[dict]:
+    """`project_dir` lets a challenge replay its own overlaid project."""
     last = last_load_date(paths.landing)
     start = last - timedelta(days=days)
-    run_dbt(["run", *_select("staging")], paths, start)
-    run_dbt(["run", *_select(model), "--full-refresh"], paths, start)
+    run_dbt(["run", *_select("staging")], paths, start, project_dir)
+    run_dbt(["run", *_select(model), "--full-refresh"], paths, start, project_dir)
     records = []
     database = paths.database(model)
     with tempfile.TemporaryDirectory() as scratch:
         before = Path(scratch) / database.name
         for offset in range(1, days + 1):
             day = start + timedelta(days=offset)
-            run_dbt(["run", *_select("staging")], paths, day)
+            run_dbt(["run", *_select("staging")], paths, day, project_dir)
             shutil.copyfile(database, before)
-            results, wall = _timed_run(["run", *_select(model)], paths, day)
+            results, wall = _timed_run(["run", *_select(model)], paths, day, project_dir)
             records.append(
                 _record(model, "incremental", day, results, wall, rows_changed(before, database))
             )

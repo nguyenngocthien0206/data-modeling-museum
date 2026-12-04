@@ -69,6 +69,15 @@ def test_result_times_every_procedure_step(result):
     assert steps[0]["rows_changed"] > 0
 
 
+def test_measured_tables_and_the_daily_replay_are_reported(result):
+    record, _, _ = result
+    storage = record["storage"]
+    assert storage["compact_bytes"] > 0 and storage["rows"]["dim_product"] > 0
+    (day,) = record["incremental"]  # the example replays one day
+    assert day["kind"] == "incremental" and day["as_of"] and day["wall_seconds"] > 0
+    assert day["rows_changed"] > 0  # the new extract gives one product a new price
+
+
 def test_new_and_old_questions_are_checked_on_the_extended_data(result):
     record, _, _ = result
     by_id = {r["question"]: r for r in record["regression"]}
