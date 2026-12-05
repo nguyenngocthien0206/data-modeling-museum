@@ -18,7 +18,7 @@ from museum.report import report
 HERE = Path(__file__).parent
 FIXTURES = HERE / "fixtures"
 SNAPSHOTS = HERE / "snapshots"
-AXES = ("correctness", "consumption", "production")
+AXES = ("correctness", "consumption", "production", "hidden")
 CHARTS = ("complexity_joins.png", "query_time.png", "build_time.png", "storage.png")
 
 
@@ -60,3 +60,11 @@ def test_no_output_has_a_combined_score(rendered):
     for path in FIXTURES.glob("*.json"):
         for record in json.loads(path.read_text(encoding="utf-8"))["records"]:
             assert not any(combined.search(key) for key in record), record
+
+
+def test_hidden_questions_show_the_needed_change_apart(rendered):
+    text = (rendered / "hidden.md").read_text(encoding="utf-8")
+    assert "change: hidden_h01" in text
+    assert "3 (after the change)" in text
+    assert "no answer" in text
+    assert "- h02 kimball: missing row" in text

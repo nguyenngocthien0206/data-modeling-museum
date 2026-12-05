@@ -11,7 +11,7 @@ from museum.questions.compare import Comparison
 from museum.questions.runner import verify
 from museum.warehouse import Paths
 
-METRICS = {"build", "storage", "code_size", "complexity", "correctness", "query_time"}
+METRICS = {"build", "storage", "code_size", "complexity", "correctness", "query_time", "hidden"}
 
 
 @pytest.fixture(scope="module")
@@ -63,6 +63,14 @@ def test_every_kimball_answer_is_correct_and_timed(documents):
     assert all(
         r["status"] == "timed" and r["min_ms"] <= r["median_ms"] <= r["max_ms"] for r in timed
     )
+
+
+def test_hidden_questions_are_measured_apart(documents):
+    records = documents["hidden"]["records"]
+    assert [r["question"] for r in records] == [f"h{i:02d}" for i in range(1, 6)]
+    assert all(r["answerable"] and r["ok"] and r["overlay"] is None for r in records)
+    assert all(r["joins"] is not None for r in records)
+    assert not {r["question"] for r in documents["complexity"]["records"]} & {"h01", "h02"}
 
 
 def test_storage_counts_every_table(documents):

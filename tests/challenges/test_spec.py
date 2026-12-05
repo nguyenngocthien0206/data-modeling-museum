@@ -41,11 +41,21 @@ def test_the_example_challenge_loads():
         (VALID.replace("id: c_test", "id: other"), True, "folder name"),
         (VALID, False, "data.py"),
         (VALID.replace("questions: []", "questions: [x99]"), True, "x99"),
+        (VALID.replace("data: {seed: 1}\n", ""), True, "go together"),
+        (VALID + "hidden: [h01]\n", True, "only a hidden challenge"),
     ],
 )
 def test_problems_are_reported(tmp_path, spec, data, message):
     with pytest.raises(ChallengeError, match=message):
         load_challenge(make(tmp_path, spec, data))
+
+
+def test_a_hidden_challenge_adds_no_data():
+    challenge = find("hidden_h01")
+    assert challenge.group == "hidden"
+    assert challenge.hidden == ("h01",)
+    assert not challenge.has_data and challenge.seed == 0
+    assert challenge.models == ["obt"]
 
 
 def test_procedure_steps_need_a_name_and_one_kind(tmp_path):
