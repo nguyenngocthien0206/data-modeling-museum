@@ -55,6 +55,9 @@ def build_parser() -> argparse.ArgumentParser:
     _add_scale(verify)
     verify.add_argument("--model", choices=MODELS[1:], help="verify only this model")
     verify.add_argument("--question", help="verify only this question id, for example q01")
+    verify.add_argument(
+        "--hidden", action="store_true", help="check the hidden questions instead of the main ones"
+    )
     verify.add_argument("--data-dir", type=Path, default=Path("data"), help="root of data/<scale>")
 
     bench = commands.add_parser("bench", help="run the metrics")
@@ -64,7 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--only",
         type=lambda value: [part.strip() for part in value.split(",") if part.strip()],
         default=None,
-        help="comma-separated subset of: build, storage, code, complexity, timing",
+        help="comma-separated subset of: build, storage, code, complexity, timing, hidden",
     )
     bench.add_argument(
         "--days", type=int, default=7, help="daily incremental runs to time (default 7)"
@@ -124,10 +127,13 @@ def run_build(args: argparse.Namespace) -> int:
 
 
 def run_verify(args: argparse.Namespace) -> int:
+    from museum.questions import discover_hidden
     from museum.questions.runner import render, verify
     from museum.warehouse import Paths
 
-    verdicts = verify(Paths.for_scale(args.data_dir, args.scale), args.model, args.question)
+    paths = Paths.for_scale(args.data_dir, args.scale)
+    questions = discover_hidden() if args.hidden else None
+    verdicts = verify(paths, args.model, args.question, questions=questions)
     if not verdicts:
         print("museum verify: no answers to check", file=sys.stderr)
         return 1

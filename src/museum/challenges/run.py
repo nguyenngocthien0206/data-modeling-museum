@@ -23,6 +23,10 @@ step. With `purge(landing)`, the landing archive is purged before the procedure,
 reported apart. The purge must replace files, never write into them: the base landing is
 linked in.
 
+A hidden challenge (design 12.5) has no data.py: the landing is not extended. Its hidden
+questions are loaded from the workspace, so the answer files its solution adds are the ones
+checked, and they are reported next to the main questions.
+
 Nothing outside the workspace is written except the result JSON.
 """
 
@@ -48,7 +52,7 @@ from museum.metrics import build_time
 from museum.metrics.build_time import table_changes
 from museum.metrics.results import environment
 from museum.metrics.storage import tables_size
-from museum.questions import discover
+from museum.questions import discover, discover_hidden
 from museum.questions.runner import verify
 from museum.warehouse import PROJECT_DIR, Paths, run_dbt
 
@@ -121,6 +125,8 @@ def load_data_module(challenge: Challenge):
 
 def extend_landing(challenge: Challenge, landing: Path, scale: str) -> list[str]:
     """Run the challenge's data.py; it may only add files. Returns the files it added."""
+    if not challenge.has_data:
+        return []
     before = _fingerprint(landing)
     load_data_module(challenge).extend(landing, challenge.seed, scale)
     after = _fingerprint(landing)
@@ -167,8 +173,10 @@ def _prepare_erasure(
     challenge: Challenge, paths: Paths, model: str
 ) -> tuple[list[str] | None, dict | None]:
     """Collect the personal values and scan the model, then purge the landing (10.3)."""
-    data = load_data_module(challenge)
     personal, erasure = None, None
+    if not challenge.has_data:
+        return personal, erasure
+    data = load_data_module(challenge)
     if hasattr(data, "personal_values"):
         personal, skipped = data.personal_values(paths.landing, paths.database("staging"))
         erasure = {
@@ -195,6 +203,14 @@ def _is_built(database: Path) -> bool:
         tables = con.execute("select count(*) from duckdb_tables()").fetchone()[0]
         views = con.execute("select count(*) from duckdb_views() where not internal").fetchone()[0]
     return tables + views > 0
+
+
+def _answer_file(verdict, workspace: Path) -> str:
+    """The answer file's path as the overlay names it (`questions/...`)."""
+    path = verdict.answer.path
+    if path.is_relative_to(workspace):
+        return path.relative_to(workspace).as_posix()
+    return f"questions/{verdict.question.folder.name}/{path.name}"
 
 
 def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
@@ -233,7 +249,12 @@ def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
             for q in discover(workspace / "questions")
             if challenge.regression is None or q.id in challenge.regression
         ]
-        verdicts = verify(paths, model, questions=[*challenge.questions, *main])
+        in_workspace = discover_hidden(workspace / "questions" / "hidden")
+        hidden = [q for q in in_workspace if q.id in challenge.hidden]
+        if len(hidden) != len(challenge.hidden):
+            raise ChallengeError(f"{challenge.id}: hidden questions not found: {challenge.hidden}")
+        verdicts = verify(paths, model, questions=[*challenge.questions, *hidden, *main])
+        answer_files = {v.answer.path: _answer_file(v, workspace) for v in verdicts}
 
         measured = challenge.measured_tables(model)
         storage = tables_size(paths.database(model), measured) if measured else None
@@ -244,7 +265,7 @@ def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
         )
 
     overridden = {c.path for c in found if c.path.startswith("questions/")}
-    new_ids = {q.id for q in challenge.questions}
+    new_ids = {q.id for q in challenge.questions} | set(challenge.hidden)
     return {
         "result_version": RESULT_VERSION,
         "challenge": challenge.id,
@@ -268,8 +289,7 @@ def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
                 "layer": v.answer.layer,
                 "new": v.question.id in new_ids,
                 "ok": v.comparison.ok,
-                "answer_overridden": f"questions/{v.question.folder.name}/{v.answer.path.name}"
-                in overridden,
+                "answer_overridden": answer_files[v.answer.path] in overridden,
                 "problems": v.comparison.problems[:10],
             }
             for v in verdicts
