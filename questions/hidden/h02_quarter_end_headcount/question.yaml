@@ -1,0 +1,23 @@
+id: h02
+title: Stores open and employees employed per province at each quarter end
+description: >
+  Hidden question H2, time travel to an earlier state. At the end of every quarter, how
+  many stores were open and how many people were employed in each province? Employees
+  move between stores, so an employee counts where their home store was on that day, not
+  where it is now.
+grain: one row per quarter end and province with at least one open store or one employed employee
+keys: [quarter_end, province_code]
+columns:
+  quarter_end: last day of a calendar quarter (date)
+  province_code: province code (text)
+  province_name: province name (text)
+  stores_open: stores open at the end of that day (integer)
+  employees_employed: employees employed at the end of that day, in the province of their home store on that day (integer)
+rules:
+  - Quarter ends are the last days of calendar quarters from the date of the first completed order to the date of the last one, both included (final versions of every order).
+  - Opening, closing, hiring and termination dates come from the final version of each store and employee (what we know now about that day).
+  - A store is open on day d if opened_on is on or before d and closed_on is empty or after d.
+  - An employee is employed on day d if hired_on is on or before d and terminated_on is empty or after d.
+  - The home store on day d comes from the employee version whose updated_at is the latest one before the end of d (before d plus one day).
+  - A store's province comes from its ward; ward, district and province names are the latest landed ones.
+  - stores_open and employees_employed are 0 where a province has only the other kind.
