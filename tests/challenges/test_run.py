@@ -6,7 +6,8 @@ import duckdb
 import pytest
 
 from museum.challenges import find
-from museum.challenges.run import REPO, extend_landing, link_tree
+from museum.challenges.run import REPO, extend_landing, link_tree, run
+from museum.challenges.spec import ChallengeError
 from museum.cli import main
 
 
@@ -67,6 +68,23 @@ def test_result_times_every_procedure_step(result):
     assert all(s["wall_seconds"] > 0 and s["nodes"] for s in steps)
     # The rebuilt dimension gained a column, so all its rows count as changed.
     assert steps[0]["rows_changed"] > 0
+    assert "dim_product" in steps[0]["tables"]
+    assert steps[0]["tables"]["dim_product"]["removed"] > 0
+    assert steps[0]["rows_changed"] == sum(t["changed"] for t in steps[0]["tables"].values())
+    # Not a governance challenge: nothing is scanned.
+    assert "personal_data_left" not in steps[0] and record["erasure"] is None
+
+
+def test_a_model_file_without_tables_is_not_built(small_staging, small_data_dir, tmp_path):
+    """Building one model makes dbt create an empty file for the others; that is no base."""
+    data_dir = tmp_path / "data"
+    warehouse = data_dir / "small" / "warehouse"
+    warehouse.mkdir(parents=True)
+    staging = small_data_dir / "small" / "warehouse" / "staging.duckdb"
+    (warehouse / "staging.duckdb").write_bytes(staging.read_bytes())
+    duckdb.connect(str(warehouse / "kimball.duckdb")).close()
+    with pytest.raises(ChallengeError, match="missing or empty"):
+        run(find("_example"), "kimball", data_dir, "small")
 
 
 def test_measured_tables_and_the_daily_replay_are_reported(result):

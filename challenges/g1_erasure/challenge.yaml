@@ -1,0 +1,16 @@
+id: g1_erasure
+group: governance
+title: Personal data erasure
+description: >
+  Twenty members ask to have their personal data erased: name, phone, email, birth date,
+  gender and street line, history included. The member system blanks them and sends the
+  anonymized rows on 2025-07-01, with the list of requests. The landing archive is purged
+  too. The members keep their id, tier, ward and orders, so every answer stays the same.
+  Each model must end with none of their personal values left in any table.
+home_turf:
+  - model: data_vault
+    claim: Personal data sits in its own satellite, so erasure touches one structure.
+data:
+  seed: 20250705
+questions: []
+regression: all

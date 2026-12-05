@@ -1,0 +1,4 @@
+# Operational steps after merging the change, in order. Each step is timed.
+steps:
+  - name: the ordinary daily load, which rebuilds each member's history from the purged landing
+    dbt: build --select path:models/kimball path:tests/kimball --indirect-selection cautious

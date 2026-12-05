@@ -80,6 +80,16 @@ def rows_changed(before: Path, after: Path) -> int:
     A table whose columns changed (a challenge adds one) was rewritten in full, so all its
     rows count.
     """
+    return sum(t["changed"] for t in table_changes(before, after, removed=False).values())
+
+
+def table_changes(before: Path, after: Path, removed: bool = True) -> dict[str, dict]:
+    """Per table of `after`: rows new or different (`changed`) and, with `removed`, rows of
+    `before` that are gone or different (`removed`). Only tables with a change are listed.
+    A table that is new or whose columns changed counts all its rows as changed, and all the
+    old ones as removed.
+    """
+    found = {}
     with duckdb.connect() as con:
         con.execute(f"attach '{before.as_posix()}' as before (read_only)")
         con.execute(f"attach '{after.as_posix()}' as after (read_only)")
@@ -92,18 +102,24 @@ def rows_changed(before: Path, after: Path) -> int:
                 "select schema_name, table_name from duckdb_tables() where database_name = 'before'"
             ).fetchall()
         )
-        changed = 0
         for schema, table in tables:
             name = f'"{schema}"."{table}"'
-            same_shape = (schema, table) in existing and _columns(
-                con, "after", schema, table
-            ) == _columns(con, "before", schema, table)
+            existed = (schema, table) in existing
+            same_shape = existed and _columns(con, "after", schema, table) == _columns(
+                con, "before", schema, table
+            )
             if same_shape:
-                sql = f"select count(*) from (from after.{name} except all from before.{name})"
+                new = f"select count(*) from (from after.{name} except all from before.{name})"
+                old = f"select count(*) from (from before.{name} except all from after.{name})"
             else:
-                sql = f"select count(*) from after.{name}"
-            changed += con.execute(sql).fetchone()[0]
-    return changed
+                new = f"select count(*) from after.{name}"
+                old = f"select count(*) from before.{name}" if existed else "select 0"
+            counts = {"changed": con.execute(new).fetchone()[0]}
+            if removed:
+                counts["removed"] = con.execute(old).fetchone()[0]
+            if any(counts.values()):
+                found[table] = counts
+    return found
 
 
 def incremental(

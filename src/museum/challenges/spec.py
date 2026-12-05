@@ -1,7 +1,8 @@
 """A challenge lives in `challenges/<id>/` (design 10.1).
 
 challenge.yaml     what changes, the home-turf claims, new and regression questions
-data.py            `extend(landing, seed, scale)`: new extracts after the base period
+data.py            `extend(landing, seed, scale)`: new extracts after the base period;
+                   a governance challenge may add `personal_values` and `purge` (run.py)
 questions/         new questions, each with question.yaml, oracle.sql, <model>.sql
 solutions/<model>/ overlay (models/, macros/, tests/, questions/), deleted.txt,
                    procedure.yaml (the operational steps, and optionally the
