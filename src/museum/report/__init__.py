@@ -1,6 +1,7 @@
 """`museum report`: turn the results JSON into markdown tables and charts.
 
-One markdown file per axis (correctness, consumption, production). Every table shows one
+One markdown file per axis (correctness, consumption, production), and one for the hidden
+questions. Every table shows one
 measure; no number is ever combined with another into a total or a score (design 12.7).
 """
 
@@ -275,6 +276,51 @@ def production_md(documents: dict) -> str | None:
     return "\n\n".join(parts) + "\n"
 
 
+def hidden_md(documents: dict) -> str | None:
+    """The hidden questions (design 12.5), kept apart from the main ones."""
+    document = documents.get("hidden")
+    if not document:
+        return None
+    records = document["records"]
+
+    def verdict(r):
+        if r is None:
+            return ""
+        if r["answerable"]:
+            return "pass" if r["ok"] else "FAIL"
+        return f"change: {r['overlay']}" if r["overlay"] else "no answer"
+
+    def counted(key: str):
+        def cell(r):
+            if r is None or r[key] is None:
+                return ""
+            return r[key] if r["answerable"] else f"{r[key]} (after the change)"
+
+        return cell
+
+    parts = [
+        "# Hidden questions",
+        "Five questions written after the models were frozen (design 12.5). Each layer either "
+        "answers from the frozen model (pass or FAIL against the reference) or needs a "
+        "change, measured as a hidden challenge: its diff, procedure and correctness are in "
+        "that challenge's results.",
+        _environment(document),
+        _run(document),
+        "## Answerable without a change",
+        _per_question(records, verdict),
+        "## SQL complexity",
+        "Counted as for the main questions. Where a layer needed a change, the count is of "
+        "the answer written after it.",
+    ]
+    for key, title in COMPLEXITY_MEASURES:
+        parts += [f"### {title}", _per_question(records, counted(key))]
+    failures = [r for r in records if r["answerable"] and not r["ok"]]
+    for r in failures:
+        problems = "; ".join(r["problems"]) or "no detail"
+        parts.append(f"- {r['question']} {label(r['model'], r['layer'])}: {problems}")
+    return "\n\n".join(parts) + "\n"
+
+
 def report(results_dir: Path, charts: bool = True) -> list[Path]:
     """Write `<axis>.md` (and the charts) next to the JSON. Returns the files written."""
     documents = read_all(results_dir)
@@ -285,6 +331,7 @@ def report(results_dir: Path, charts: bool = True) -> list[Path]:
         ("correctness", correctness_md),
         ("consumption", consumption_md),
         ("production", production_md),
+        ("hidden", hidden_md),
     ):
         text = render(documents)
         if text:

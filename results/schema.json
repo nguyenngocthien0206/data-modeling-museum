@@ -8,7 +8,7 @@
   "properties": {
     "schema_version": {"const": 2, "description": "2: storage reports a compact size plus raw file size and free blocks."},
     "metric": {
-      "enum": ["complexity", "code_size", "correctness", "query_time", "build", "storage"]
+      "enum": ["complexity", "code_size", "correctness", "query_time", "build", "storage", "hidden"]
     },
     "scale": {"enum": ["small", "medium", "large", "fixture"]},
     "generated_at": {"type": "string", "format": "date-time"},
@@ -27,7 +27,9 @@
     {"if": {"properties": {"metric": {"const": "build"}}},
      "then": {"properties": {"records": {"items": {"$ref": "#/$defs/build"}}}}},
     {"if": {"properties": {"metric": {"const": "storage"}}},
-     "then": {"properties": {"records": {"items": {"$ref": "#/$defs/storage"}}}}}
+     "then": {"properties": {"records": {"items": {"$ref": "#/$defs/storage"}}}}},
+    {"if": {"properties": {"metric": {"const": "hidden"}}},
+     "then": {"properties": {"records": {"items": {"$ref": "#/$defs/hidden"}}}}}
   ],
   "$defs": {
     "environment": {
@@ -90,6 +92,16 @@
           "type": "array",
           "items": {"type": "object", "required": ["layer", "tables", "rows"]}
         }
+      }
+    },
+    "hidden": {
+      "description": "One hidden question on one model layer (design 12.5). The complexity counts are those of the frozen answer, or of the overlay's answer when the frozen model has none; they are null when neither exists.",
+      "type": "object",
+      "required": ["question", "model", "layer", "answerable", "ok", "problems", "overlay", "lines", "joins", "ctes", "subqueries", "window_functions", "tables"],
+      "properties": {
+        "answerable": {"type": "boolean", "description": "The frozen model has an answer file for this layer."},
+        "ok": {"type": ["boolean", "null"], "description": "That answer matches the reference; null when there is none."},
+        "overlay": {"type": ["string", "null"], "description": "The hidden challenge whose solution answers this layer, if any."}
       }
     }
   }
