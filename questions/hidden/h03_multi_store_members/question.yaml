@@ -1,0 +1,22 @@
+id: h03
+title: Share of active members who bought at two or more stores, per quarter and home province
+description: >
+  Hidden question H3, a new many-to-many path. A member buys at many stores and a store
+  serves many members. Per quarter: of the members who bought anything, how many bought
+  at two or more different stores, by the province the member lived in at the end of the
+  quarter?
+grain: one row per calendar quarter and home province with at least one active member
+keys: [quarter_start, province_code]
+columns:
+  quarter_start: first day of the calendar quarter of the order time (date)
+  province_code: province of the member's ward at the end of the quarter (text)
+  province_name: province name (text)
+  active_members: members with at least one completed order in the quarter (integer)
+  multi_store_members: active members whose completed orders in the quarter were at two or more different stores (integer)
+  multi_store_share: multi_store_members divided by active_members (ratio)
+rules:
+  - Use the final version of every order; completed orders with a member only (guests are left out).
+  - The home address at the end of a quarter comes from the customer version whose updated_at is the latest one before the first day of the next quarter.
+  - A ward belongs to a district, a district to a province; names are the latest landed ones.
+  - multi_store_share is compared after rounding to 6 decimals.
+ratio_decimals: 6
