@@ -1,0 +1,13 @@
+id: hidden_h01
+group: hidden
+title: "Hidden question H01: net revenue per product category per month"
+description: >
+  The frozen models answer H01 everywhere except OBT: its product versions and obt_sales
+  carry the category name but not the category id the question is keyed on. The change
+  adds the id, so both OBT layers can answer. Nothing else in the data changes.
+home_turf:
+  - model: 3nf
+    claim: Flexible for unforeseen questions; the core answers H01 without a change.
+questions: []
+hidden: [h01]
+regression: all

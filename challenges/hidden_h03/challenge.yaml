@@ -1,0 +1,14 @@
+id: hidden_h03
+group: hidden
+title: "Hidden question H03: share of active members who bought at two or more stores"
+description: >
+  The frozen models answer H03 everywhere except the OBT wide tables: obt_sales carries a
+  member's province at each order and now, but not where the member lived at the end of a
+  quarter. The change adds a membership table at member version grain. Nothing else in
+  the data changes.
+home_turf:
+  - model: 3nf
+    claim: Flexible for unforeseen questions; the core answers H03 without a change.
+questions: []
+hidden: [h03]
+regression: all

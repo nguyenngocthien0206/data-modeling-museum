@@ -1,0 +1,22 @@
+id: h04
+title: Orders per staff hour on shift, per store and hour of day
+description: >
+  Hidden question H4, across two business processes. Is each store staffed for its rush
+  hours? For every store and clock hour of the day, over the whole period: completed
+  orders taken in that hour against the staff hours on shift in that hour. Orders come
+  from sales and hours from staffing, matched at a grain neither process is built at.
+grain: one row per store and hour of day (0 to 23) with staff hours on shift greater than 0
+keys: [store_id, hour_of_day]
+columns:
+  store_id: store key from the source (integer)
+  hour_of_day: clock hour of the local time, 0 to 23 (integer)
+  completed_orders: completed orders of the store whose ordered_at falls in that hour, on any day (integer)
+  staff_hours: hours of the store's shifts that fall inside that clock hour, summed over every day (decimal)
+  orders_per_staff_hour: completed_orders divided by staff_hours (ratio)
+rules:
+  - Use the final version of every order and shift (corrections extend shifts); completed orders only.
+  - A shift counts at the store of the shift, not the employee's home store.
+  - A shift from 07:30 to 10:00 gives 0.5 hours to hour 7 and 1 hour each to hours 8 and 9.
+  - A store-hour with orders but no staff hours has no row (the data has none, since every order falls inside a shift).
+  - staff_hours and orders_per_staff_hour are compared after rounding to 6 decimals.
+ratio_decimals: 6

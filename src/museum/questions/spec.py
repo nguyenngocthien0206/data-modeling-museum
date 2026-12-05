@@ -1,4 +1,7 @@
-"""A question lives in `questions/<id>_<slug>/`: `question.yaml`, `oracle.sql`, per-model SQL."""
+"""A question lives in `questions/<id>_<slug>/`: `question.yaml`, `oracle.sql`, per-model SQL.
+
+The hidden questions (design 12.5) live in `questions/hidden/<id>_<slug>/`, in the same form.
+"""
 
 from __future__ import annotations
 
@@ -8,6 +11,7 @@ from pathlib import Path
 import yaml
 
 QUESTIONS_DIR = Path(__file__).resolve().parents[3] / "questions"
+HIDDEN_DIR = QUESTIONS_DIR / "hidden"
 REQUIRED = ("id", "title", "description", "grain", "keys", "columns", "rules")
 
 
@@ -68,3 +72,8 @@ def load_question(folder: Path) -> Question:
 def discover(root: Path = QUESTIONS_DIR) -> list[Question]:
     """Every main question folder (`q..._...`), in id order."""
     return [load_question(p) for p in sorted(root.glob("q[0-9]*_*")) if p.is_dir()]
+
+
+def discover_hidden(root: Path = HIDDEN_DIR) -> list[Question]:
+    """Every hidden question folder (`h..._...`), in id order."""
+    return [load_question(p) for p in sorted(root.glob("h[0-9]*_*")) if p.is_dir()]

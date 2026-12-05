@@ -2,18 +2,28 @@
 
 Steps run in this order whatever `only` lists: `build` first (it rebuilds the model, and
 its last step is a plain full build), then `storage`, `code` (reads what dbt compiled),
-`complexity` and `timing` (which also writes the correctness matrix it is gated on).
+`complexity` and `timing` (which also writes the correctness matrix it is gated on), then
+`hidden`: correctness and complexity of the hidden questions (design 12.5), kept apart from
+the main ones.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from museum.metrics import build_time, code_size, query_time, results, sql_complexity, storage
+from museum.metrics import (
+    build_time,
+    code_size,
+    hidden,
+    query_time,
+    results,
+    sql_complexity,
+    storage,
+)
 from museum.questions.runner import verify
 from museum.warehouse import BUILT_MODELS, Paths
 
-STEPS = ("build", "storage", "code", "complexity", "timing")
+STEPS = ("build", "storage", "code", "complexity", "timing", "hidden")
 
 
 def bench(
@@ -59,4 +69,7 @@ def bench(
         written.append(results.write(out, "correctness", scale, correctness))
         records = [r for model in models for r in query_time.time_model(model, verdicts, paths)]
         written.append(results.write(out, "query_time", scale, records, query_time.SETTINGS))
+    if "hidden" in steps:
+        records = hidden.measure_hidden(paths, models)
+        written.append(results.write(out, "hidden", scale, records))
     return written

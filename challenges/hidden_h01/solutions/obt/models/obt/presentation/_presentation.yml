@@ -1,0 +1,157 @@
+version: 2
+
+# One wide table per business process (ADR-0004). Time semantics in every description:
+# "as-was" is the value in effect at the event time, "as-is" the newest value, "stable"
+# an attribute that does not change in the base data (newest value).
+
+models:
+  - name: obt_sales
+    description: Sales at order line grain, one row per order line, newest version of every order, line and promotion.
+    data_tests:
+      - obt_unique_key: {arguments: {columns: [order_id, line_no]}}
+    columns:
+      - name: order_id
+        description: Source order id.
+        data_tests: [not_null]
+      - name: line_no
+        description: Line number within the order.
+        data_tests: [not_null]
+      - name: is_order_first_line
+        description: True on exactly one line per order; filter on it before using order-level values (order_promotions) so they count once.
+      - name: ordered_at
+        description: Order time, local time.
+      - name: order_date
+        description: Date of ordered_at.
+      - name: order_week_start
+        description: Monday of the ISO week of ordered_at.
+      - name: order_month_start
+        description: First day of the month of ordered_at.
+      - name: order_quarter_start
+        description: First day of the quarter of ordered_at.
+      - name: order_status
+        description: completed or voided, newest version. Only completed orders count as revenue.
+      - name: channel_code
+        description: dine_in or takeaway.
+      - name: store_id
+        description: Source store id.
+        data_tests: [not_null]
+      - name: store_code
+        description: Store code, stable.
+      - name: store_name
+        description: Store name, stable.
+      - name: store_province_code
+        description: Province of the store, stable.
+      - name: store_province_name
+        description: Province name of the store, stable.
+      - name: store_status_at_order
+        description: Store status at the order time (as-was).
+      - name: store_status_current
+        description: Store status now (as-is).
+      - name: store_opened_on
+        description: Opening date, stable.
+      - name: store_closed_on_current
+        description: Closing date as known now (as-is); null while open.
+      - name: customer_id
+        description: Source member id; null for guest orders.
+      - name: customer_tier_at_order
+        description: Membership tier at the order time (as-was); null for guests.
+      - name: customer_tier_current
+        description: Membership tier now (as-is); null for guests.
+      - name: customer_ward_code_at_order
+        description: Member's ward at the order time (as-was).
+      - name: customer_ward_code_current
+        description: Member's ward now (as-is).
+      - name: customer_province_code_at_order
+        description: Province of the member's ward at the order time (as-was).
+      - name: customer_province_name_at_order
+        description: Its name (as-was address, current names).
+      - name: customer_province_code_current
+        description: Province of the member's ward now (as-is).
+      - name: customer_province_name_current
+        description: Its name.
+      - name: customer_joined_at
+        description: When the member joined, stable.
+      - name: product_id
+        description: Source product id.
+        data_tests: [not_null]
+      - name: sku
+        description: Product SKU, stable.
+      - name: product_name
+        description: Product name, stable.
+      - name: category_id
+        description: Source product category id, stable.
+      - name: category_name
+        description: Product category, stable.
+      - name: size
+        description: Size, stable; null when not applicable.
+      - name: list_price_at_order
+        description: List price in effect at the order time (as-was).
+      - name: list_price_at_order_since
+        description: Business time from which list_price_at_order was in effect (the price change that set it).
+      - name: list_price_at_order_replaced
+        description: The list price that list_price_at_order replaced; null for a product's first price.
+      - name: list_price_current
+        description: List price now (as-is).
+      - name: cashier_employee_id
+        description: Source employee id of the cashier.
+      - name: cashier_role_at_order
+        description: Cashier's role at the order time (as-was); null if the HR row arrived after the sale.
+      - name: cashier_role_current
+        description: Cashier's role now (as-is).
+      - name: quantity
+        description: Units on the line, newest version.
+      - name: unit_price
+        description: Price charged per unit, newest version.
+      - name: gross_amount
+        description: quantity times unit_price.
+      - name: discount_amount
+        description: The order discount allocated to this line in proportion to gross (largest remainder); lines of an order add up to its discount exactly.
+      - name: net_amount
+        description: gross_amount minus discount_amount. Summing it over lines never double counts.
+      - name: order_promotions
+        description: The order's promotions as a list of {promotion_id, promo_code, discount_amount}, repeated on every line of the order; null when none. Order-level values, so unnest them on is_order_first_line only.
+      - name: load_date
+        description: Newest extract that changed this row (the order or any entity it points to). Incremental watermark.
+
+  - name: obt_shifts
+    description: Worked shifts at shift grain, newest version of every shift.
+    columns:
+      - name: shift_id
+        description: Source shift id.
+        data_tests: [unique, not_null]
+      - name: shift_start
+        description: Shift start, local time.
+      - name: shift_end
+        description: Shift end after corrections.
+      - name: shift_hours
+        description: shift_end minus shift_start, in hours.
+      - name: shift_date
+        description: Date of shift_start.
+      - name: shift_month_start
+        description: First day of the month of shift_start.
+      - name: employee_id
+        description: Source employee id.
+        data_tests: [not_null]
+      - name: employee_name
+        description: Employee name, stable.
+      - name: employee_role_at_shift
+        description: Role at the shift start (as-was).
+      - name: employee_role_current
+        description: Role now (as-is).
+      - name: employee_home_store_id_at_shift
+        description: Home store at the shift start (as-was).
+      - name: employee_home_store_id_current
+        description: Home store now (as-is).
+      - name: store_id
+        description: Store where the shift was worked.
+        data_tests: [not_null]
+      - name: store_code
+        description: Store code, stable.
+      - name: store_name
+        description: Store name, stable.
+      - name: store_province_code
+        description: Province of the store, stable.
+      - name: store_province_name
+        description: Its name.
+      - name: load_date
+        description: Newest extract that changed this row. Incremental watermark.

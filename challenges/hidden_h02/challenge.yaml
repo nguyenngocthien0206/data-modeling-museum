@@ -1,0 +1,14 @@
+id: hidden_h02
+group: hidden
+title: "Hidden question H02: stores open and employees employed per province at each quarter end"
+description: >
+  The frozen models answer H02 everywhere except the OBT wide tables: obt_shifts knows an
+  employee only through their shifts, with the home store at each shift, and carries
+  neither hiring nor termination dates. The change adds a roster table at employee version
+  grain. Nothing else in the data changes.
+home_turf:
+  - model: 3nf
+    claim: Flexible for unforeseen questions; the core answers H02 without a change.
+questions: []
+hidden: [h02]
+regression: all

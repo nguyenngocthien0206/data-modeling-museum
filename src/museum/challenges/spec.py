@@ -2,7 +2,9 @@
 
 challenge.yaml     what changes, the home-turf claims, new and regression questions
 data.py            `extend(landing, seed, scale)`: new extracts after the base period;
-                   a governance challenge may add `personal_values` and `purge` (run.py)
+                   a governance challenge may add `personal_values` and `purge` (run.py).
+                   Optional: without it (and without `data` in challenge.yaml) the
+                   challenge adds no data, as a hidden question's change does
 questions/         new questions, each with question.yaml, oracle.sql, <model>.sql
 solutions/<model>/ overlay (models/, macros/, tests/, questions/), deleted.txt,
                    procedure.yaml (the operational steps, and optionally the
@@ -10,6 +12,10 @@ solutions/<model>/ overlay (models/, macros/, tests/, questions/), deleted.txt,
 
 challenge.yaml may set `incremental_days`: after the procedure, the last days are replayed
 one daily load at a time, as `museum bench` does for the base models.
+
+A `hidden` challenge (design 12.5) changes a model so it can answer hidden questions. It lists
+them under `hidden`; the solution adds their answer files under `questions/hidden/`, and the
+runner checks them from the workspace, next to the main questions.
 """
 
 from __future__ import annotations
@@ -22,8 +28,8 @@ import yaml
 from museum.questions import Question, load_question
 
 CHALLENGES_DIR = Path(__file__).resolve().parents[3] / "challenges"
-GROUPS = ("business_change", "extension", "governance")
-REQUIRED = ("id", "group", "title", "description", "home_turf", "data", "questions")
+GROUPS = ("business_change", "extension", "governance", "hidden")
+REQUIRED = ("id", "group", "title", "description", "home_turf", "questions")
 STEP_KINDS = ("dbt", "sql")
 
 
@@ -50,6 +56,11 @@ class Challenge:
     regression: tuple[str, ...] | None  # main question ids; None means every main question
     folder: Path
     incremental_days: int = 0
+    hidden: tuple[str, ...] = ()  # hidden question ids the solutions answer
+
+    @property
+    def has_data(self) -> bool:
+        return (self.folder / "data.py").exists()
 
     def solution(self, model: str) -> Path:
         return self.folder / "solutions" / model
@@ -102,8 +113,11 @@ def load_challenge(folder: Path) -> Challenge:
         raise ChallengeError(f"{folder.name}: id {raw['id']!r} must equal the folder name")
     if raw["group"] not in GROUPS:
         raise ChallengeError(f"{folder.name}: group must be one of {GROUPS}")
-    if not (folder / "data.py").exists():
-        raise ChallengeError(f"{folder.name}: missing data.py")
+    if ("data" in raw) != (folder / "data.py").exists():
+        raise ChallengeError(f"{folder.name}: `data` in challenge.yaml and data.py go together")
+    hidden = tuple(str(q) for q in raw.get("hidden", []))
+    if hidden and raw["group"] != "hidden":
+        raise ChallengeError(f"{folder.name}: only a hidden challenge lists hidden questions")
     questions = []
     for qid in raw["questions"]:
         matches = sorted((folder / "questions").glob(f"{qid}_*"))
@@ -117,11 +131,12 @@ def load_challenge(folder: Path) -> Challenge:
         title=str(raw["title"]),
         description=str(raw["description"]).strip(),
         home_turf=tuple(raw["home_turf"]),
-        seed=int(raw["data"]["seed"]),
+        seed=int(raw["data"]["seed"]) if "data" in raw else 0,
         questions=tuple(questions),
         regression=None if regression == "all" else tuple(str(q) for q in regression),
         folder=folder,
         incremental_days=int(raw.get("incremental_days", 0)),
+        hidden=hidden,
     )
 
 

@@ -302,8 +302,8 @@ Hand-written lines approximate authoring effort. Compiled lines approximate what
 
 ### 9.6 Results files and report
 
-- `museum bench` writes one JSON per metric into `data/<scale>/results/`: `complexity`, `code_size`, `correctness`, `query_time`, `build`, `storage`. Every file follows `results/schema.json` (a versioned envelope with the machine spec, package versions and run settings, then raw records) and is checked against it when written and when read.
-- `museum report` turns them into one markdown file per axis (`correctness.md`, `consumption.md`, `production.md`), one table per measure, and four charts (joins per question, query time, full build against daily incremental, file size). A model keeps one color in every chart; a core layer is the same color with a hatch.
+- `museum bench` writes one JSON per metric into `data/<scale>/results/`: `complexity`, `code_size`, `correctness`, `query_time`, `build`, `storage`, and `hidden` for the hidden questions (12.5). Every file follows `results/schema.json` (a versioned envelope with the machine spec, package versions and run settings, then raw records) and is checked against it when written and when read.
+- `museum report` turns them into one markdown file per axis (`correctness.md`, `consumption.md`, `production.md`) plus `hidden.md`, one table per measure, and four charts (joins per question, query time, full build against daily incremental, file size). A model keeps one color in every chart; a core layer is the same color with a hatch.
 - No table or chart adds two measures together, and nothing is ranked into a score (section 12.7).
 - During development results stay in `data/<scale>/results/`. Only the final full run commits `results/`.
 
@@ -343,12 +343,13 @@ challenges/n1_1_admin_merger/
 
 File formats:
 
-- `challenge.yaml`: `id` (the folder name), `group` (`business_change`, `extension` or `governance`), `title`, `description`, `home_turf` (models and the claim the challenge tests), `data.seed`, `questions` (ids of the new questions in `questions/`), `regression` (`all`, or a list of main question ids) and optionally `incremental_days` (how many last days to replay one daily load at a time after the procedure, for challenges whose daily cost matters).
-- `data.py`: a function `extend(landing, seed, scale)` that writes new extracts after the base period with the generator's `LandingWriter`. It may only add files; the runner fails the run if an existing extract changes. A governance challenge may add two functions (10.3): `personal_values(landing, staging)`, the values that must disappear from every model, and `purge(landing)`, which cleans the landing archive. A purge replaces files and never writes into them, because the base landing is linked into the workspace.
+- `challenge.yaml`: `id` (the folder name), `group` (`business_change`, `extension`, `governance` or `hidden`), `title`, `description`, `home_turf` (models and the claim the challenge tests), `data.seed`, `questions` (ids of the new questions in `questions/`), `regression` (`all`, or a list of main question ids) and optionally `incremental_days` (how many last days to replay one daily load at a time after the procedure, for challenges whose daily cost matters). A `hidden` challenge lists `hidden` (ids of hidden questions, 12.5) and has no `data` and no `data.py`: it adds no data.
+- `data.py` (required unless the challenge adds no data): a function `extend(landing, seed, scale)` that writes new extracts after the base period with the generator's `LandingWriter`. It may only add files; the runner fails the run if an existing extract changes. A governance challenge may add two functions (10.3): `personal_values(landing, staging)`, the values that must disappear from every model, and `purge(landing)`, which cleans the landing archive. A purge replaces files and never writes into them, because the base landing is linked into the workspace.
 - Overlay folders: `models/`, `macros/` and `tests/` land in `warehouse/`, `questions/` in `questions/`. `deleted.txt` lists removed files with the same paths.
 - `shared/` (optional): an overlay every model needs alike, such as staging when the source schema changes. The runner applies it before the model's overlay and reports its diff once, apart (`shared_diff`); each model's diff is measured on top of it, so it holds only that model's work. `museum challenge diff <id> shared` prints it.
 - `procedure.yaml`: `steps`, each with a `name` and either `dbt` (arguments for dbt, run in the workspace) or `sql` (a file in the solution folder, run on the model's DuckDB file). Each step records wall time, dbt nodes, rows changed and rows removed in the model's file, in total and per table touched (a table whose columns changed counts all its rows). Optionally `measured_tables`: tables of the model whose compact size and rows the result reports (the structures a challenge adds, for example an event table).
 - Before the procedure the runner recreates the staging views over the extended landing; that setup is not timed. The workspace starts from the model's built files in `data/<scale>/warehouse/`, so `museum build` must have run for that model: the runner refuses a file without tables, such as the empty file dbt creates for every other model when it builds one.
+- A hidden challenge's solution adds the answer files under `questions/hidden/<id>_<slug>/`. The runner loads the listed hidden questions from the workspace, so those files are the ones checked, next to the main questions.
 - Result: `data/<scale>/challenges/<id>/<model>.json` with the diff metrics, every changed file, the procedure steps, the storage of the measured tables, the daily replay, the erasure checks of a governance challenge and the regression (per question and layer: correct or not, new or main, and whether the model had to override its answer file).
 - `challenges/_example/` is a small challenge, solved for Kimball only, that the tests use to exercise the framework. It is not part of the findings.
 
@@ -446,6 +447,10 @@ Each model claims strengths. Each claim is tied to a metric or challenge that ca
 - They are written only after the `models-frozen` lock is merged, in their own issue that depends on the freeze issue.
 - The repository owner writes the question texts, so the person who built the models does not pick questions that suit them. The assistant then writes oracles and SQL.
 - Measured: answerable without changing the model or not, SQL complexity, and, if the model had to change, the same diff metrics as a challenge.
+- They live in `questions/hidden/h01_...` to `h05_...`, in the same form as the main questions, with one answer file per layer that answers from the frozen model.
+- Answerability is judged per layer, as correctness is: Kimball, and the core and the mart of the other three models, each get their own verdict.
+- A layer that cannot answer without a model change gets no answer file there. The change is a challenge of group `hidden`, one per hidden question (`challenges/hidden_h0N/`, 10.1), whose solution holds the model change and the answer file, so its diff, procedure and correctness are measured like any challenge.
+- `museum verify --hidden` checks the hidden answers; `museum bench` writes `hidden` (per question and layer: answerable, correct, complexity, and the hidden challenge if one was needed) and `museum report` writes `hidden.md`. The hidden questions never enter the main correctness, complexity or timing results.
 
 ### 12.6 Fair code measurement and equal effort
 
@@ -476,8 +481,8 @@ Commands (the CLI is the real entry point; the Makefile wraps it for convenience
 |---|---|
 | `uv run museum generate --scale small` | Generate landing data |
 | `uv run museum build --model kimball` | Build one model (or all); the staging views are recreated first, so a model and its staging share the same `--as-of` date |
-| `uv run museum verify` | Run every answer file of every question against its model and print a pass/fail matrix (`--model`, `--question` narrow it down) |
-| `uv run museum bench` | Run build, storage, code, complexity and timing metrics (`--model`, `--only build,timing`, `--days`) and write JSON to `data/<scale>/results/` |
+| `uv run museum verify` | Run every answer file of every question against its model and print a pass/fail matrix (`--model`, `--question` narrow it down; `--hidden` checks the hidden questions instead) |
+| `uv run museum bench` | Run build, storage, code, complexity, timing and hidden metrics (`--model`, `--only build,timing`, `--days`) and write JSON to `data/<scale>/results/` |
 | `uv run museum challenge run <id>` | Run one challenge on all models |
 | `uv run museum challenge diff <id> <model>` | Print one model's logical diff for a challenge |
 | `uv run museum report` | Turn the results JSON into markdown tables and charts next to it |

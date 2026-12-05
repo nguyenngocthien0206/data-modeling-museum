@@ -1,0 +1,116 @@
+{
+  "schema_version": 2,
+  "metric": "hidden",
+  "scale": "fixture",
+  "generated_at": "2026-01-05T08:00:00+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "Fixture CPU",
+      "cores": 8,
+      "ram_gb": 16.0,
+      "os": "FixtureOS",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0"
+    },
+    "settings": {}
+  },
+  "records": [
+    {
+      "question": "h01",
+      "model": "kimball",
+      "layer": null,
+      "answerable": true,
+      "ok": true,
+      "problems": [],
+      "overlay": null,
+      "lines": 12,
+      "joins": 2,
+      "ctes": 1,
+      "subqueries": 0,
+      "window_functions": 0,
+      "tables": 3
+    },
+    {
+      "question": "h01",
+      "model": "3nf",
+      "layer": "core",
+      "answerable": true,
+      "ok": true,
+      "problems": [],
+      "overlay": null,
+      "lines": 14,
+      "joins": 4,
+      "ctes": 1,
+      "subqueries": 0,
+      "window_functions": 0,
+      "tables": 5
+    },
+    {
+      "question": "h01",
+      "model": "3nf",
+      "layer": "mart",
+      "answerable": false,
+      "ok": null,
+      "problems": [],
+      "overlay": "hidden_h01",
+      "lines": 13,
+      "joins": 3,
+      "ctes": 1,
+      "subqueries": 0,
+      "window_functions": 0,
+      "tables": 4
+    },
+    {
+      "question": "h02",
+      "model": "kimball",
+      "layer": null,
+      "answerable": true,
+      "ok": false,
+      "problems": [
+        "missing row {'quarter_end': '2024-03-31'}"
+      ],
+      "overlay": null,
+      "lines": 11,
+      "joins": 1,
+      "ctes": 1,
+      "subqueries": 0,
+      "window_functions": 0,
+      "tables": 2
+    },
+    {
+      "question": "h02",
+      "model": "3nf",
+      "layer": "core",
+      "answerable": true,
+      "ok": true,
+      "problems": [],
+      "overlay": null,
+      "lines": 16,
+      "joins": 6,
+      "ctes": 1,
+      "subqueries": 0,
+      "window_functions": 0,
+      "tables": 7
+    },
+    {
+      "question": "h02",
+      "model": "3nf",
+      "layer": "mart",
+      "answerable": false,
+      "ok": null,
+      "problems": [],
+      "overlay": null,
+      "lines": null,
+      "joins": null,
+      "ctes": null,
+      "subqueries": null,
+      "window_functions": null,
+      "tables": null
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+id: h01
+title: Net revenue per product category per month
+description: >
+  Hidden question H1, grouping by an attribute no main question uses. How much did each
+  product category take, after discounts, month by month? Discounts belong to the whole
+  order, so an order with drinks and food has to share its discount between categories.
+grain: one row per product category and calendar month with at least one completed order line
+keys: [category_id, month_start]
+columns:
+  category_id: category key from the source (integer)
+  category_name: category name (text)
+  month_start: first day of the calendar month of the order time, local time (date)
+  net_revenue: line amounts minus each line's share of the order discount, in VND (decimal)
+rules:
+  - Use the final version of every order, line, order promotion and product; completed orders only.
+  - A line's share of the order discount is order discount times line_amount divided by the order's gross (the sum of its line amounts), rounded to 6 decimals per line.
+  - net_revenue is the sum of line_amount minus the sum of those shares, so all categories of a month add up to that month's net revenue (up to the per-line rounding).
+  - A product's category never changes in the base data; names are the latest landed ones.
+ratio_decimals: 6
