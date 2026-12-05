@@ -1,0 +1,19 @@
+id: h05
+title: Weeks between a member's first and second completed order
+description: >
+  Hidden question H5, an ad-hoc question at a grain no table is built for. How long does
+  a new member take to come back? For every member with at least two completed orders:
+  the days from the first order to the second, bucketed in whole weeks.
+grain: one row per number of whole weeks with at least one member
+keys: [weeks_after]
+columns:
+  weeks_after: whole weeks between the dates of the first and the second completed order, days divided by 7 and rounded down (integer)
+  members: members whose second completed order came that many weeks after the first (integer)
+  share: members divided by all members with at least two completed orders (ratio)
+rules:
+  - Use the final version of every order; completed orders with a member only.
+  - Orders are ranked by ordered_at, then order_id; two orders on the same day are 0 days apart.
+  - Days are counted between the calendar dates of ordered_at (local time), not between timestamps.
+  - Members with only one completed order are left out; there is no upper bucket.
+  - share is compared after rounding to 6 decimals.
+ratio_decimals: 6
