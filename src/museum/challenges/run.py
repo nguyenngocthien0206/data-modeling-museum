@@ -11,7 +11,8 @@
    solution's `procedure.yaml` step by step, timing each step and counting the rows it
    changed in the model's file. This is the cost of carrying out the change.
 5. Run the new questions and the main questions against oracles recomputed on the
-   extended data, recording which answer files the solution had to override.
+   extended data, recording which answer files the solution had to override, and the SQL
+   complexity of every answer to a new question.
 6. If the solution names `measured_tables`, report their compact size and rows. If the
    challenge sets `incremental_days`, replay that many last days one daily load at a time
    (as `museum bench` does) and record each day's time and rows changed.
@@ -40,6 +41,7 @@ import shutil
 import sys
 import tempfile
 import time
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -51,13 +53,14 @@ from museum.challenges.spec import Challenge, ChallengeError
 from museum.metrics import build_time
 from museum.metrics.build_time import table_changes
 from museum.metrics.results import environment
+from museum.metrics.sql_complexity import measure
 from museum.metrics.storage import tables_size
 from museum.questions import discover, discover_hidden
 from museum.questions.runner import verify
 from museum.warehouse import PROJECT_DIR, Paths, run_dbt
 
 REPO = PROJECT_DIR.parent
-RESULT_VERSION = 3
+RESULT_VERSION = 4
 
 
 def copy_repository(target: Path) -> None:
@@ -255,6 +258,12 @@ def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
             raise ChallengeError(f"{challenge.id}: hidden questions not found: {challenge.hidden}")
         verdicts = verify(paths, model, questions=[*challenge.questions, *hidden, *main])
         answer_files = {v.answer.path: _answer_file(v, workspace) for v in verdicts}
+        new_ids = {q.id for q in challenge.questions} | set(challenge.hidden)
+        complexity = {
+            v.answer.path: asdict(measure(v.answer.path.read_text(encoding="utf-8")))
+            for v in verdicts
+            if v.question.id in new_ids
+        }
 
         measured = challenge.measured_tables(model)
         storage = tables_size(paths.database(model), measured) if measured else None
@@ -265,7 +274,6 @@ def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
         )
 
     overridden = {c.path for c in found if c.path.startswith("questions/")}
-    new_ids = {q.id for q in challenge.questions} | set(challenge.hidden)
     return {
         "result_version": RESULT_VERSION,
         "challenge": challenge.id,
@@ -291,6 +299,7 @@ def run(challenge: Challenge, model: str, data_dir: Path, scale: str) -> dict:
                 "ok": v.comparison.ok,
                 "answer_overridden": answer_files[v.answer.path] in overridden,
                 "problems": v.comparison.problems[:10],
+                "complexity": complexity.get(v.answer.path),
             }
             for v in verdicts
         ],

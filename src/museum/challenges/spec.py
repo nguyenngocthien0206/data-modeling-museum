@@ -140,6 +140,12 @@ def load_challenge(folder: Path) -> Challenge:
     )
 
 
+def all_challenges(root: Path = CHALLENGES_DIR) -> list[Challenge]:
+    """Every challenge, by id; folders starting with `_` (the example) are left out."""
+    folders = sorted(p for p in root.iterdir() if (p / "challenge.yaml").exists())
+    return [load_challenge(f) for f in folders if not f.name.startswith("_")]
+
+
 def find(challenge_id: str, root: Path = CHALLENGES_DIR) -> Challenge:
     folder = root / challenge_id
     if not folder.is_dir():

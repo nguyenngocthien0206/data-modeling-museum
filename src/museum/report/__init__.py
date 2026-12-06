@@ -1,15 +1,17 @@
 """`museum report`: turn the results JSON into markdown tables and charts.
 
-One markdown file per axis (correctness, consumption, production), and one for the hidden
-questions. Every table shows one
-measure; no number is ever combined with another into a total or a score (design 12.7).
+One markdown file per axis (correctness, consumption, production, and evolution and
+governance from the challenge results), and one for the hidden questions. Every table shows
+one measure; no number is ever combined with another into a total or a score (design 12.7).
 """
 
 from __future__ import annotations
 
+import json
 import statistics
 from pathlib import Path
 
+from museum.challenges.run import RESULT_VERSION
 from museum.metrics.results import read_all
 
 MODEL_ORDER = ("staging", "3nf", "kimball", "data_vault", "obt")
@@ -321,19 +323,364 @@ def hidden_md(documents: dict) -> str | None:
     return "\n\n".join(parts) + "\n"
 
 
-def report(results_dir: Path, charts: bool = True) -> list[Path]:
-    """Write `<axis>.md` (and the charts) next to the JSON. Returns the files written."""
+def read_challenges(folder: Path | None) -> list[dict]:
+    """Every challenge result (`<id>/<model>.json`) in a folder; none if there is no folder."""
+    if folder is None or not folder.is_dir():
+        return []
+    results = []
+    for path in sorted(folder.glob("*/*.json")):
+        result = json.loads(path.read_text(encoding="utf-8"))
+        if result.get("result_version") != RESULT_VERSION:
+            raise ValueError(
+                f"{path} has result version {result.get('result_version')}, not "
+                f"{RESULT_VERSION}; run the challenge again"
+            )
+        results.append(result)
+    return results
+
+
+def _per_challenge(results: list[dict], cell, models: list[str]) -> str:
+    by_key = {(r["challenge"], r["model"]): r for r in results}
+    challenges = sorted({r["challenge"] for r in results})
+    rows = []
+    for c in challenges:
+        found = [by_key.get((c, m)) for m in models]
+        rows.append([c, *["" if r is None else cell(r) for r in found]])
+    return table(["Challenge", *models], rows)
+
+
+def _answers(result: dict, new: bool) -> str:
+    mine = [r for r in result["regression"] if r["new"] == new]
+    if not mine:
+        return ""
+    text = f"{sum(r['ok'] for r in mine)} of {len(mine)} correct"
+    overridden = sum(r["answer_overridden"] for r in mine)
+    if not new and overridden:
+        text += f", {overridden} rewritten"
+    return text
+
+
+def _files(diff: dict) -> str:
+    return f"{diff['files_added']}, {diff['files_changed']}, {diff['files_deleted']}"
+
+
+def _lines(diff: dict) -> str:
+    return f"+{diff['lines_added']} -{diff['lines_removed']}"
+
+
+def _share(diff: dict) -> str:
+    share = diff["additive_share"]
+    return "" if share is None else f"{share:.0%}"
+
+
+def _procedure_seconds(result: dict) -> str:
+    return _number(sum(step["wall_seconds"] for step in result["procedure"]), 1)
+
+
+def _procedure_rows(result: dict) -> str:
+    return f"{sum(step['rows_changed'] for step in result['procedure']):,}"
+
+
+def _daily(result: dict) -> str:
+    days = result["incremental"]
+    if not days:
+        return ""
+    seconds = [d["seconds"] for d in days]
+    return (
+        f"{_number(statistics.median(seconds), 2)} "
+        f"({_number(min(seconds), 2)} to {_number(max(seconds), 2)})"
+    )
+
+
+def _daily_rows(result: dict) -> str:
+    days = result["incremental"]
+    return f"{statistics.median(d['rows_changed'] for d in days):,.0f}" if days else ""
+
+
+def _measured(result: dict) -> str:
+    storage = result["storage"]
+    if not storage:
+        return ""
+    rows = sum(storage["rows"].values())
+    return f"{_number(storage['compact_bytes'] / 2**20, 1)} MiB, {rows:,} rows"
+
+
+def _wrong(results: list[dict]) -> list[str]:
+    lines = []
+    for result in sorted(results, key=lambda r: (r["challenge"], _sort_key(r["model"]))):
+        for r in result["regression"]:
+            if not r["ok"]:
+                problems = "; ".join(r["problems"]) or "no detail"
+                where = label(r["question"], r["layer"])
+                lines.append(f"- {result['challenge']} {result['model']}, {where}: {problems}")
+    return lines
+
+
+CHALLENGE_GROUPS = (
+    ("business_change", "Business changes"),
+    ("extension", "Extensions"),
+    ("hidden", "Changes for hidden questions"),
+)
+
+EVOLUTION_MEASURES = (
+    (
+        "Files added, changed, deleted",
+        "Files of the model's overlay, answer files included, against the frozen repository "
+        "(with the challenge's shared change applied, if it has one).",
+        lambda r: _files(r["diff"]),
+    ),
+    ("dbt models touched", "Models added or changed.", lambda r: r["diff"]["dbt_models_touched"]),
+    (
+        "Lines added and removed",
+        "Changed lines of every file in the overlay, after normalising line endings.",
+        lambda r: _lines(r["diff"]),
+    ),
+    (
+        "Additive share",
+        "Lines added over all changed lines. 100% means the change only adds.",
+        lambda r: _share(r["diff"]),
+    ),
+    (
+        "Procedure wall seconds",
+        "Every step of the solution's procedure, run on the extended data.",
+        _procedure_seconds,
+    ),
+    (
+        "Rows changed by the procedure",
+        "Rows new or different in the model's file after the procedure.",
+        _procedure_rows,
+    ),
+    (
+        "Main answers",
+        "Main questions still correct after the change, and how many answer files the "
+        "solution had to rewrite.",
+        lambda r: _answers(r, new=False),
+    ),
+    (
+        "New answers",
+        "The challenge's own questions, or the hidden questions it lets the model answer.",
+        lambda r: _answers(r, new=True),
+    ),
+)
+
+
+def evolution_md(results: list[dict]) -> str | None:
+    """What a business change or an extension costs each model (design 2 and 10)."""
+    results = [r for r in results if r["group"] != "governance"]
+    if not results:
+        return None
+    parts = [
+        "# Evolution",
+        "Each challenge changes the business or adds a source after the models were frozen. "
+        "A model's solution is an overlay of files on the frozen repository, measured as a "
+        "diff, then run on the extended data (design 10.1). One table per measure; an empty "
+        "cell means the model has no solution for that challenge.",
+        _environment(results[0]),
+    ]
+    models = sorted({r["model"] for r in results}, key=_sort_key)
+    for group, title in CHALLENGE_GROUPS:
+        mine = [r for r in results if r["group"] == group]
+        if not mine:
+            continue
+        parts.append(f"## {title}")
+        for measure, explanation, cell in EVOLUTION_MEASURES:
+            if measure == "New answers" and not any(_answers(r, new=True) for r in mine):
+                continue
+            parts += [f"### {measure}", explanation, _per_challenge(mine, cell, models)]
+        new = [
+            {**q, "question": f"{r['challenge']} {q['question']}", "model": r["model"]}
+            for r in mine
+            for q in r["regression"]
+            if q["new"] and q["complexity"]
+        ]
+        if new:
+            parts += [
+                "### SQL complexity of the new answers",
+                "Joins / lines after formatting, counted as for the main questions.",
+                _per_question(
+                    new,
+                    lambda q: (
+                        ""
+                        if q is None
+                        else f"{q['complexity']['joins']} / {q['complexity']['lines']}"
+                    ),
+                ),
+            ]
+        if any(r["incremental"] for r in mine):
+            parts += [
+                "### Daily load after the change",
+                "Median seconds of one daily run of the whole model, min to max in brackets.",
+                _per_challenge(mine, _daily, models),
+                "### Rows changed per day after the change",
+                _per_challenge(mine, _daily_rows, models),
+            ]
+        if any(r["storage"] for r in mine):
+            parts += [
+                "### Size of the new tables",
+                "Compact size and rows of the tables the solution names as its own.",
+                _per_challenge(mine, _measured, models),
+            ]
+        shared = {r["challenge"]: r["shared_diff"] for r in mine if r["shared_diff"]}
+        if shared:
+            parts.append(
+                "\n".join(
+                    f"- {c}: a shared change every model needs alike, measured apart: "
+                    f"{d['files_added']} added and {d['files_changed']} changed files, "
+                    f"{_lines(d)} lines."
+                    for c, d in sorted(shared.items())
+                )
+            )
+    wrong = _wrong(results)
+    if wrong:
+        parts += ["## Wrong answers", "\n".join(wrong)]
+    return "\n\n".join(_blank_cells(parts)) + "\n"
+
+
+def _blank_cells(parts: list[str]) -> list[str]:
+    return parts
+
+
+def governance_md(results: list[dict]) -> str | None:
+    """Erasing personal data (design 10.3)."""
+    results = [r for r in results if r["group"] == "governance"]
+    if not results:
+        return None
+    parts = [
+        "# Governance",
+        "A governance challenge asks each model to erase personal data, history included. "
+        "The model is scanned for the personal values before the procedure and after each "
+        "step: every text column of every table, so the check is automatic and the same "
+        "for every model (design 10.3).",
+        _environment(results[0]),
+    ]
+    for challenge in sorted({r["challenge"] for r in results}):
+        mine = sorted(
+            (r for r in results if r["challenge"] == challenge),
+            key=lambda r: _sort_key(r["model"]),
+        )
+        erasure = mine[0]["erasure"] or {}
+        parts.append(f"## {challenge}")
+        if "values" in erasure:
+            parts.append(
+                f"{erasure['values']:,} personal values to erase; "
+                f"{erasure['skipped_shared']:,} more are shared with people who did not ask "
+                "and are left out of the scan."
+            )
+        rows = []
+        for r in mine:
+            before = (r["erasure"] or {}).get("before", {})
+            last = r["procedure"][-1].get("personal_data_left", {}) if r["procedure"] else {}
+            purge = (r["erasure"] or {}).get("landing_purge")
+            rows.append(
+                [
+                    r["model"],
+                    len({key.split(".")[0] for key in before}),
+                    f"{sum(before.values()):,}",
+                    len(r["procedure"]),
+                    _procedure_seconds(r),
+                    _procedure_rows(r),
+                    f"{sum(s['rows_removed'] for s in r['procedure']):,}",
+                    "none" if not last else f"{sum(last.values()):,}",
+                    "" if purge is None else _number(purge["wall_seconds"], 1),
+                    _answers(r, new=False),
+                ]
+            )
+        parts += [
+            "### Erasure",
+            "Cells are rows times columns holding a personal value. The landing purge "
+            "rewrites the archived extracts, timed apart.",
+            table(
+                [
+                    "Model",
+                    "Tables holding personal data",
+                    "Cells before",
+                    "Steps",
+                    "Procedure wall seconds",
+                    "Rows changed",
+                    "Rows removed",
+                    "Cells left after",
+                    "Landing purge seconds",
+                    "Main answers",
+                ],
+                rows,
+            ),
+        ]
+        steps = []
+        for r in mine:
+            for step in r["procedure"]:
+                left = step.get("personal_data_left")
+                steps.append(
+                    [
+                        r["model"],
+                        step["name"],
+                        step["kind"],
+                        _number(step["wall_seconds"], 1),
+                        f"{step['rows_changed']:,}",
+                        f"{step['rows_removed']:,}",
+                        "" if left is None else f"{sum(left.values()):,}",
+                    ]
+                )
+        parts += [
+            "### Steps",
+            table(
+                [
+                    "Model",
+                    "Step",
+                    "Kind",
+                    "Wall seconds",
+                    "Rows changed",
+                    "Rows removed",
+                    "Cells left after",
+                ],
+                steps,
+            ),
+            "### Change to the model",
+            table(
+                [
+                    "Model",
+                    "Files added, changed, deleted",
+                    "Lines added and removed",
+                    "Additive share",
+                ],
+                [
+                    [r["model"], _files(r["diff"]), _lines(r["diff"]), _share(r["diff"])]
+                    for r in mine
+                ],
+            ),
+        ]
+        purge = erasure.get("landing_purge")
+        if purge:
+            parts.append(
+                f"The landing purge rewrote {purge['files_rewritten']:,} files and blanked "
+                f"{purge['rows_purged']:,} rows."
+            )
+    wrong = _wrong(results)
+    if wrong:
+        parts += ["## Wrong answers", "\n".join(wrong)]
+    return "\n\n".join(parts) + "\n"
+
+
+def report(
+    results_dir: Path, challenges_dir: Path | None = None, charts: bool = True
+) -> list[Path]:
+    """Write `<axis>.md` (and the charts) next to the JSON. Returns the files written.
+
+    `challenges_dir` holds the challenge results (`<id>/<model>.json`), for the evolution and
+    governance pages; they are left out when it is missing.
+    """
     documents = read_all(results_dir)
     if not documents:
         raise FileNotFoundError(f"no results in {results_dir}; run `museum bench` first")
+    challenges = read_challenges(challenges_dir)
     written = []
-    for name, render in (
-        ("correctness", correctness_md),
-        ("consumption", consumption_md),
-        ("production", production_md),
-        ("hidden", hidden_md),
+    for name, text in (
+        ("correctness", correctness_md(documents)),
+        ("consumption", consumption_md(documents)),
+        ("production", production_md(documents)),
+        ("evolution", evolution_md(challenges)),
+        ("governance", governance_md(challenges)),
+        ("hidden", hidden_md(documents)),
     ):
-        text = render(documents)
         if text:
             path = results_dir / f"{name}.md"
             path.write_text(text, encoding="utf-8")

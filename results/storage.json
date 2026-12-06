@@ -1,0 +1,86 @@
+{
+  "schema_version": 2,
+  "metric": "storage",
+  "scale": "medium",
+  "generated_at": "2026-12-05T10:24:02+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "AMD Ryzen 7 7735HS with Radeon Graphics",
+      "cores": 16,
+      "ram_gb": 27.3,
+      "os": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0",
+      "matplotlib": "3.11.2",
+      "data-modeling-museum": "0.1.0"
+    },
+    "settings": {}
+  },
+  "records": [
+    {
+      "model": "3nf",
+      "file_bytes": 385101824,
+      "raw_file_bytes": 839921664,
+      "block_size": 262144,
+      "used_blocks": 1548,
+      "free_blocks": 1656,
+      "layers": [
+        {
+          "layer": null,
+          "tables": 30,
+          "rows": 10438784
+        }
+      ]
+    },
+    {
+      "model": "kimball",
+      "file_bytes": 117977088,
+      "raw_file_bytes": 286273536,
+      "block_size": 262144,
+      "used_blocks": 462,
+      "free_blocks": 630,
+      "layers": [
+        {
+          "layer": null,
+          "tables": 11,
+          "rows": 4057233
+        }
+      ]
+    },
+    {
+      "model": "data_vault",
+      "file_bytes": 990392320,
+      "raw_file_bytes": 2259431424,
+      "block_size": 262144,
+      "used_blocks": 3854,
+      "free_blocks": 4765,
+      "layers": [
+        {
+          "layer": null,
+          "tables": 48,
+          "rows": 25761252
+        }
+      ]
+    },
+    {
+      "model": "obt",
+      "file_bytes": 272379904,
+      "raw_file_bytes": 518008832,
+      "block_size": 262144,
+      "used_blocks": 1086,
+      "free_blocks": 890,
+      "layers": [
+        {
+          "layer": null,
+          "tables": 9,
+          "rows": 7582025
+        }
+      ]
+    }
+  ]
+}

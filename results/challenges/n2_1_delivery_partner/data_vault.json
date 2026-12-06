@@ -1,0 +1,585 @@
+{
+  "result_version": 4,
+  "challenge": "n2_1_delivery_partner",
+  "group": "extension",
+  "model": "data_vault",
+  "scale": "medium",
+  "generated_at": "2026-12-06T03:04:45+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "AMD Ryzen 7 7735HS with Radeon Graphics",
+      "cores": 16,
+      "ram_gb": 27.3,
+      "os": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0",
+      "matplotlib": "3.11.2",
+      "data-modeling-museum": "0.1.0"
+    },
+    "settings": {}
+  },
+  "extracts_added": 2442,
+  "diff": {
+    "files_added": 10,
+    "files_changed": 4,
+    "files_deleted": 0,
+    "dbt_models_touched": 11,
+    "question_files_touched": 0,
+    "lines_added": 241,
+    "lines_removed": 1,
+    "additive_share": 0.9959
+  },
+  "changes": [
+    {
+      "path": "warehouse/models/data_vault/business_vault/_business_vault.yml",
+      "kind": "changed",
+      "lines_added": 4,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/data_vault/business_vault/sal_customer.sql",
+      "kind": "added",
+      "lines_added": 26,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/data_vault/info_mart/_info_mart.yml",
+      "kind": "changed",
+      "lines_added": 19,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/data_vault/info_mart/dv_dim_channel.sql",
+      "kind": "changed",
+      "lines_added": 3,
+      "lines_removed": 1
+    },
+    {
+      "path": "warehouse/models/data_vault/info_mart/dv_dim_delivery_customer.sql",
+      "kind": "added",
+      "lines_added": 29,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/data_vault/info_mart/dv_fct_delivery_line.sql",
+      "kind": "added",
+      "lines_added": 83,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/data_vault/raw_vault/_raw_vault.yml",
+      "kind": "changed",
+      "lines_added": 63,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/data_vault/raw_vault/hub_partner_customer.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/data_vault/raw_vault/hub_partner_order.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/data_vault/raw_vault/link_partner_order.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/data_vault/raw_vault/link_partner_order_line.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/data_vault/raw_vault/sat_partner_customer_pii.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/data_vault/raw_vault/sat_partner_order.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/data_vault/raw_vault/sat_partner_order_line.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    }
+  ],
+  "shared_diff": {
+    "files_added": 6,
+    "files_changed": 2,
+    "files_deleted": 0,
+    "dbt_models_touched": 6,
+    "question_files_touched": 0,
+    "lines_added": 79,
+    "lines_removed": 0,
+    "additive_share": 1.0
+  },
+  "shared_changes": [
+    {
+      "path": "warehouse/models/staging/_sources.yml",
+      "kind": "changed",
+      "lines_added": 3,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/_staging.yml",
+      "kind": "changed",
+      "lines_added": 36,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_partner_customer.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_partner_customer__versions.sql",
+      "kind": "added",
+      "lines_added": 11,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_partner_order.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_partner_order__versions.sql",
+      "kind": "added",
+      "lines_added": 11,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_partner_order_line.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_partner_order_line__versions.sql",
+      "kind": "added",
+      "lines_added": 12,
+      "lines_removed": 0
+    }
+  ],
+  "procedure": [
+    {
+      "name": "load the new source into new vault structures and the new extracts",
+      "kind": "dbt",
+      "command": "build --select path:models/data_vault --indirect-selection cautious",
+      "wall_seconds": 96.195,
+      "nodes": 263,
+      "rows_changed": 5032999,
+      "rows_removed": 0,
+      "tables": {
+        "bridge_order_line": {
+          "changed": 645958,
+          "removed": 0
+        },
+        "bridge_promotion_group": {
+          "changed": 5015,
+          "removed": 0
+        },
+        "dim_channel": {
+          "changed": 1,
+          "removed": 0
+        },
+        "dim_delivery_customer": {
+          "changed": 24000,
+          "removed": 0
+        },
+        "fct_delivery_line": {
+          "changed": 100980,
+          "removed": 0
+        },
+        "fct_sales_line": {
+          "changed": 645958,
+          "removed": 0
+        },
+        "fct_shift": {
+          "changed": 16928,
+          "removed": 0
+        },
+        "hub_order": {
+          "changed": 404211,
+          "removed": 0
+        },
+        "hub_partner_customer": {
+          "changed": 24000,
+          "removed": 0
+        },
+        "hub_partner_order": {
+          "changed": 50329,
+          "removed": 0
+        },
+        "link_order_customer": {
+          "changed": 221882,
+          "removed": 0
+        },
+        "link_order_employee": {
+          "changed": 404211,
+          "removed": 0
+        },
+        "link_order_line": {
+          "changed": 645958,
+          "removed": 0
+        },
+        "link_order_promotion": {
+          "changed": 5015,
+          "removed": 0
+        },
+        "link_order_store": {
+          "changed": 404211,
+          "removed": 0
+        },
+        "link_partner_order": {
+          "changed": 50329,
+          "removed": 0
+        },
+        "link_partner_order_line": {
+          "changed": 100980,
+          "removed": 0
+        },
+        "link_shift": {
+          "changed": 16928,
+          "removed": 0
+        },
+        "ref_channel": {
+          "changed": 1,
+          "removed": 0
+        },
+        "sal_customer": {
+          "changed": 9600,
+          "removed": 0
+        },
+        "sat_order": {
+          "changed": 406416,
+          "removed": 0
+        },
+        "sat_order_line": {
+          "changed": 651188,
+          "removed": 0
+        },
+        "sat_order_promotion": {
+          "changed": 5030,
+          "removed": 0
+        },
+        "sat_partner_customer_pii": {
+          "changed": 24001,
+          "removed": 0
+        },
+        "sat_partner_order": {
+          "changed": 51775,
+          "removed": 0
+        },
+        "sat_partner_order_line": {
+          "changed": 100981,
+          "removed": 0
+        },
+        "sat_shift": {
+          "changed": 17113,
+          "removed": 0
+        }
+      }
+    }
+  ],
+  "storage": null,
+  "incremental": [],
+  "erasure": null,
+  "regression": [
+    {
+      "question": "d01",
+      "layer": "core",
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 112,
+        "joins": 7,
+        "ctes": 7,
+        "subqueries": 3,
+        "window_functions": 5,
+        "tables": 9
+      }
+    },
+    {
+      "question": "d01",
+      "layer": "mart",
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 28,
+        "joins": 2,
+        "ctes": 0,
+        "subqueries": 1,
+        "window_functions": 0,
+        "tables": 4
+      }
+    },
+    {
+      "question": "d02",
+      "layer": "core",
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 144,
+        "joins": 13,
+        "ctes": 10,
+        "subqueries": 2,
+        "window_functions": 7,
+        "tables": 14
+      }
+    },
+    {
+      "question": "d02",
+      "layer": "mart",
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 43,
+        "joins": 1,
+        "ctes": 2,
+        "subqueries": 0,
+        "window_functions": 0,
+        "tables": 4
+      }
+    },
+    {
+      "question": "d03",
+      "layer": "core",
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 8,
+        "joins": 1,
+        "ctes": 0,
+        "subqueries": 0,
+        "window_functions": 0,
+        "tables": 2
+      }
+    },
+    {
+      "question": "d03",
+      "layer": "mart",
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 8,
+        "joins": 0,
+        "ctes": 0,
+        "subqueries": 0,
+        "window_functions": 0,
+        "tables": 1
+      }
+    },
+    {
+      "question": "q01",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q01",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q02",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q02",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q03",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q03",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q04",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q04",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q05",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q05",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q06",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q06",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q07",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q07",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q08",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q08",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q09",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q09",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q10",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q10",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    }
+  ]
+}

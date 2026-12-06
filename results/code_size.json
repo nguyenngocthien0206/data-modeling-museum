@@ -1,0 +1,66 @@
+{
+  "schema_version": 2,
+  "metric": "code_size",
+  "scale": "medium",
+  "generated_at": "2026-12-05T10:24:02+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "AMD Ryzen 7 7735HS with Radeon Graphics",
+      "cores": 16,
+      "ram_gb": 27.3,
+      "os": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0",
+      "matplotlib": "3.11.2",
+      "data-modeling-museum": "0.1.0"
+    },
+    "settings": {}
+  },
+  "records": [
+    {
+      "model": "3nf",
+      "dbt_models": 30,
+      "files": 35,
+      "handwritten_sql": 704,
+      "handwritten_yaml": 266,
+      "handwritten_macros": 66,
+      "framework_lines": 0,
+      "compiled_lines": null
+    },
+    {
+      "model": "kimball",
+      "dbt_models": 11,
+      "files": 15,
+      "handwritten_sql": 412,
+      "handwritten_yaml": 147,
+      "handwritten_macros": 64,
+      "framework_lines": 0,
+      "compiled_lines": null
+    },
+    {
+      "model": "data_vault",
+      "dbt_models": 48,
+      "files": 54,
+      "handwritten_sql": 567,
+      "handwritten_yaml": 492,
+      "handwritten_macros": 0,
+      "framework_lines": 258,
+      "compiled_lines": null
+    },
+    {
+      "model": "obt",
+      "dbt_models": 9,
+      "files": 13,
+      "handwritten_sql": 349,
+      "handwritten_yaml": 174,
+      "handwritten_macros": 45,
+      "framework_lines": 0,
+      "compiled_lines": null
+    }
+  ]
+}

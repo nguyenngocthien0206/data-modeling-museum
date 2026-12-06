@@ -62,6 +62,7 @@ def run_child(job: dict) -> dict:
         input=json.dumps(job),
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
     if completed.returncode != 0:
@@ -72,6 +73,9 @@ def run_child(job: dict) -> dict:
 def _child(job: dict) -> dict:
     config = {"threads": job["threads"], "memory_limit": job["memory_limit"]}
     with duckdb.connect(job["database"], read_only=True, config=config) as con:
+        # DuckDB draws a progress bar on stdout for queries over two seconds, which would
+        # mix into the JSON this process writes there.
+        con.execute("set enable_progress_bar = false")
         databases = [
             row[0]
             for row in con.execute(

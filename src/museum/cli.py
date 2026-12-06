@@ -77,7 +77,8 @@ def build_parser() -> argparse.ArgumentParser:
     challenge = commands.add_parser("challenge", help="run or inspect a challenge")
     challenge_commands = challenge.add_subparsers(dest="action", required=True, metavar="<action>")
     run = challenge_commands.add_parser("run", help="run a challenge on the models")
-    run.add_argument("challenge_id")
+    run.add_argument("challenge_id", nargs="?")
+    run.add_argument("--all", action="store_true", help="run every challenge, one after another")
     _add_scale(run)
     run.add_argument("--model", choices=MODELS[1:], help="run only this model's solution")
     run.add_argument("--data-dir", type=Path, default=Path("data"), help="root of data/<scale>")
@@ -168,7 +169,10 @@ def run_report(args: argparse.Namespace) -> int:
     from museum.warehouse import Paths
 
     try:
-        written = report(Paths.for_scale(args.data_dir, args.scale).results)
+        written = report(
+            Paths.for_scale(args.data_dir, args.scale).results,
+            challenges_dir=Path(args.data_dir) / args.scale / "challenges",
+        )
     except (ValueError, FileNotFoundError) as error:
         print(f"museum report: {error}", file=sys.stderr)
         return 1
@@ -192,40 +196,60 @@ def run_all(args: argparse.Namespace) -> int:
 
 
 def run_challenge(args: argparse.Namespace) -> int:
-    from museum.challenges import ChallengeError, find
-    from museum.challenges.run import model_diff, run, write
+    from museum.challenges import ChallengeError, all_challenges, find
+    from museum.challenges.run import model_diff
     from museum.warehouse import BuildError
 
     try:
-        challenge = find(args.challenge_id)
         if args.action == "diff":
-            print(model_diff(challenge, args.model), end="")
+            print(model_diff(find(args.challenge_id), args.model), end="")
             return 0
-        models = [args.model] if args.model else challenge.models
-        if not models:
-            raise ChallengeError(f"{challenge.id} has no solutions yet")
-        failed = 0
-        for model in models:
-            result = run(challenge, model, args.data_dir, args.scale)
-            path = write(result, args.data_dir)
-            wrong = [r for r in result["regression"] if not r["ok"]]
-            failed += bool(wrong)
-            diff = result["diff"]
-            seconds = sum(step["wall_seconds"] for step in result["procedure"])
-            print(
-                f"{challenge.id} {model}: {diff['files_added']} added, "
-                f"{diff['files_changed']} changed, {diff['files_deleted']} deleted files "
-                f"(+{diff['lines_added']} -{diff['lines_removed']} lines); "
-                f"procedure {seconds:.1f} s; "
-                f"{len(result['regression']) - len(wrong)} of {len(result['regression'])} "
-                f"answers correct; wrote {path}"
-            )
-            for r in wrong:
-                print(f"  wrong: {r['question']} {r['layer'] or ''}".rstrip())
-        return 1 if failed else 0
+        if args.all == bool(args.challenge_id):
+            raise ChallengeError("name one challenge, or give --all")
+        if not args.all:
+            return _run_one(find(args.challenge_id), args)
     except (ChallengeError, BuildError, FileNotFoundError) as error:
         print(f"museum challenge {args.action}: {error}", file=sys.stderr)
         return 1
+    failed = 0
+    for challenge in all_challenges():
+        if args.model and args.model not in challenge.models:
+            continue
+        try:
+            failed += _run_one(challenge, args)
+        except (ChallengeError, BuildError, FileNotFoundError) as error:
+            print(f"museum challenge run {challenge.id}: {error}", file=sys.stderr)
+            failed += 1
+    return 1 if failed else 0
+
+
+def _run_one(challenge, args: argparse.Namespace) -> int:
+    """Run one challenge on its models; 1 if an answer is wrong. Errors are raised."""
+    from museum.challenges import ChallengeError
+    from museum.challenges.run import run, write
+
+    models = [args.model] if args.model else challenge.models
+    if not models:
+        raise ChallengeError(f"{challenge.id} has no solutions yet")
+    failed = 0
+    for model in models:
+        result = run(challenge, model, args.data_dir, args.scale)
+        path = write(result, args.data_dir)
+        wrong = [r for r in result["regression"] if not r["ok"]]
+        failed += bool(wrong)
+        diff = result["diff"]
+        seconds = sum(step["wall_seconds"] for step in result["procedure"])
+        print(
+            f"{challenge.id} {model}: {diff['files_added']} added, "
+            f"{diff['files_changed']} changed, {diff['files_deleted']} deleted files "
+            f"(+{diff['lines_added']} -{diff['lines_removed']} lines); "
+            f"procedure {seconds:.1f} s; "
+            f"{len(result['regression']) - len(wrong)} of {len(result['regression'])} "
+            f"answers correct; wrote {path}"
+        )
+        for r in wrong:
+            print(f"  wrong: {r['question']} {r['layer'] or ''}".rstrip())
+    return 1 if failed else 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
