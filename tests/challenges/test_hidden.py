@@ -23,6 +23,7 @@ def test_the_hidden_answers_are_added_and_correct(results):
     for challenge, qid in CHALLENGES.items():
         mine = [r for r in results[challenge]["regression"] if r["question"] == qid]
         assert mine and all(r["ok"] and r["new"] for r in mine), challenge
+        assert all(r["complexity"]["lines"] > 0 for r in mine), challenge
         # Each answer file the solution adds is reported as its own.
         added = {r["layer"] for r in mine if r["answer_overridden"]}
         assert added == ({"core", "mart"} if qid == "h01" else {"mart"}), challenge
@@ -33,6 +34,7 @@ def test_every_main_answer_stays_correct(results):
         main_answers = [r for r in record["regression"] if r["question"].startswith("q")]
         assert len(main_answers) == 20, challenge
         assert all(r["ok"] and not r["answer_overridden"] for r in main_answers), challenge
+        assert all(r["complexity"] is None for r in main_answers), challenge
 
 
 def test_no_data_is_added_and_every_change_is_additive(results):
