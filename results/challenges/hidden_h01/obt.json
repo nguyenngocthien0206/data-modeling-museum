@@ -1,0 +1,320 @@
+{
+  "result_version": 4,
+  "challenge": "hidden_h01",
+  "group": "hidden",
+  "model": "obt",
+  "scale": "medium",
+  "generated_at": "2026-12-05T12:43:07+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "AMD Ryzen 7 7735HS with Radeon Graphics",
+      "cores": 16,
+      "ram_gb": 27.3,
+      "os": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0",
+      "matplotlib": "3.11.2",
+      "data-modeling-museum": "0.1.0"
+    },
+    "settings": {}
+  },
+  "extracts_added": 0,
+  "diff": {
+    "files_added": 2,
+    "files_changed": 3,
+    "files_deleted": 0,
+    "dbt_models_touched": 2,
+    "question_files_touched": 2,
+    "lines_added": 51,
+    "lines_removed": 0,
+    "additive_share": 1.0
+  },
+  "changes": [
+    {
+      "path": "warehouse/models/obt/intermediate/int_product_versions.sql",
+      "kind": "changed",
+      "lines_added": 1,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/obt/presentation/_presentation.yml",
+      "kind": "changed",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/obt/presentation/obt_sales.sql",
+      "kind": "changed",
+      "lines_added": 1,
+      "lines_removed": 0
+    },
+    {
+      "path": "questions/hidden/h01_category_revenue/obt__core.sql",
+      "kind": "added",
+      "lines_added": 24,
+      "lines_removed": 0
+    },
+    {
+      "path": "questions/hidden/h01_category_revenue/obt__mart.sql",
+      "kind": "added",
+      "lines_added": 23,
+      "lines_removed": 0
+    }
+  ],
+  "shared_diff": null,
+  "shared_changes": [],
+  "procedure": [
+    {
+      "name": "rebuild the product versions with the category id",
+      "kind": "dbt",
+      "command": "build --select int_product_versions --indirect-selection cautious",
+      "wall_seconds": 11.174,
+      "nodes": 2,
+      "rows_changed": 104,
+      "rows_removed": 104,
+      "tables": {
+        "int_product_versions": {
+          "changed": 104,
+          "removed": 104
+        }
+      }
+    },
+    {
+      "name": "rewrite obt_sales with its new column and run the wide-table checks",
+      "kind": "dbt",
+      "command": "build --select obt_sales path:tests/obt --full-refresh --indirect-selection cautious",
+      "wall_seconds": 24.335,
+      "nodes": 7,
+      "rows_changed": 3459158,
+      "rows_removed": 3459158,
+      "tables": {
+        "obt_sales": {
+          "changed": 3459158,
+          "removed": 3459158
+        }
+      }
+    }
+  ],
+  "storage": null,
+  "incremental": [],
+  "erasure": null,
+  "regression": [
+    {
+      "question": "h01",
+      "layer": "core",
+      "new": true,
+      "ok": true,
+      "answer_overridden": true,
+      "problems": [],
+      "complexity": {
+        "lines": 25,
+        "joins": 2,
+        "ctes": 1,
+        "subqueries": 0,
+        "window_functions": 1,
+        "tables": 3
+      }
+    },
+    {
+      "question": "h01",
+      "layer": "mart",
+      "new": true,
+      "ok": true,
+      "answer_overridden": true,
+      "problems": [],
+      "complexity": {
+        "lines": 22,
+        "joins": 0,
+        "ctes": 1,
+        "subqueries": 0,
+        "window_functions": 2,
+        "tables": 1
+      }
+    },
+    {
+      "question": "q01",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q01",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q02",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q02",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q03",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q03",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q04",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q04",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q05",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q05",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q06",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q06",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q07",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q07",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q08",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q08",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q09",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q09",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q10",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q10",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    }
+  ]
+}

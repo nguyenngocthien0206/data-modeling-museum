@@ -1,0 +1,516 @@
+{
+  "schema_version": 2,
+  "metric": "correctness",
+  "scale": "medium",
+  "generated_at": "2026-12-05T11:21:40+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "AMD Ryzen 7 7735HS with Radeon Graphics",
+      "cores": 16,
+      "ram_gb": 27.3,
+      "os": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0",
+      "matplotlib": "3.11.2",
+      "data-modeling-museum": "0.1.0"
+    },
+    "settings": {}
+  },
+  "records": [
+    {
+      "question": "q01",
+      "model": "3nf",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q01",
+      "model": "3nf",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q02",
+      "model": "3nf",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q02",
+      "model": "3nf",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q03",
+      "model": "3nf",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q03",
+      "model": "3nf",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q04",
+      "model": "3nf",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q04",
+      "model": "3nf",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q05",
+      "model": "3nf",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q05",
+      "model": "3nf",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q06",
+      "model": "3nf",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q06",
+      "model": "3nf",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q07",
+      "model": "3nf",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q07",
+      "model": "3nf",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q08",
+      "model": "3nf",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q08",
+      "model": "3nf",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q09",
+      "model": "3nf",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q09",
+      "model": "3nf",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q10",
+      "model": "3nf",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q10",
+      "model": "3nf",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q01",
+      "model": "kimball",
+      "layer": null,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q02",
+      "model": "kimball",
+      "layer": null,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q03",
+      "model": "kimball",
+      "layer": null,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q04",
+      "model": "kimball",
+      "layer": null,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q05",
+      "model": "kimball",
+      "layer": null,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q06",
+      "model": "kimball",
+      "layer": null,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q07",
+      "model": "kimball",
+      "layer": null,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q08",
+      "model": "kimball",
+      "layer": null,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q09",
+      "model": "kimball",
+      "layer": null,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q10",
+      "model": "kimball",
+      "layer": null,
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q01",
+      "model": "data_vault",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q01",
+      "model": "data_vault",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q02",
+      "model": "data_vault",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q02",
+      "model": "data_vault",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q03",
+      "model": "data_vault",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q03",
+      "model": "data_vault",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q04",
+      "model": "data_vault",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q04",
+      "model": "data_vault",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q05",
+      "model": "data_vault",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q05",
+      "model": "data_vault",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q06",
+      "model": "data_vault",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q06",
+      "model": "data_vault",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q07",
+      "model": "data_vault",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q07",
+      "model": "data_vault",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q08",
+      "model": "data_vault",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q08",
+      "model": "data_vault",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q09",
+      "model": "data_vault",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q09",
+      "model": "data_vault",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q10",
+      "model": "data_vault",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q10",
+      "model": "data_vault",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q01",
+      "model": "obt",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q01",
+      "model": "obt",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q02",
+      "model": "obt",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q02",
+      "model": "obt",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q03",
+      "model": "obt",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q03",
+      "model": "obt",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q04",
+      "model": "obt",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q04",
+      "model": "obt",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q05",
+      "model": "obt",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q05",
+      "model": "obt",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q06",
+      "model": "obt",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q06",
+      "model": "obt",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q07",
+      "model": "obt",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q07",
+      "model": "obt",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q08",
+      "model": "obt",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q08",
+      "model": "obt",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q09",
+      "model": "obt",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q09",
+      "model": "obt",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q10",
+      "model": "obt",
+      "layer": "core",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "question": "q10",
+      "model": "obt",
+      "layer": "mart",
+      "ok": true,
+      "problems": []
+    }
+  ]
+}

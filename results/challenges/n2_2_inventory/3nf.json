@@ -1,0 +1,547 @@
+{
+  "result_version": 4,
+  "challenge": "n2_2_inventory",
+  "group": "extension",
+  "model": "3nf",
+  "scale": "medium",
+  "generated_at": "2026-12-06T03:58:23+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "AMD Ryzen 7 7735HS with Radeon Graphics",
+      "cores": 16,
+      "ram_gb": 27.3,
+      "os": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0",
+      "matplotlib": "3.11.2",
+      "data-modeling-museum": "0.1.0"
+    },
+    "settings": {}
+  },
+  "extracts_added": 2367,
+  "diff": {
+    "files_added": 9,
+    "files_changed": 2,
+    "files_deleted": 0,
+    "dbt_models_touched": 9,
+    "question_files_touched": 0,
+    "lines_added": 398,
+    "lines_removed": 0,
+    "additive_share": 1.0
+  },
+  "changes": [
+    {
+      "path": "warehouse/models/3nf/core/_core.yml",
+      "kind": "changed",
+      "lines_added": 50,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/3nf/core/goods_receipt.sql",
+      "kind": "added",
+      "lines_added": 31,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/3nf/core/ingredient.sql",
+      "kind": "added",
+      "lines_added": 8,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/3nf/core/recipe.sql",
+      "kind": "added",
+      "lines_added": 10,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/3nf/core/stock_count.sql",
+      "kind": "added",
+      "lines_added": 8,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/3nf/core/waste.sql",
+      "kind": "added",
+      "lines_added": 11,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/3nf/mart/_mart.yml",
+      "kind": "changed",
+      "lines_added": 37,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/3nf/mart/nf_bridge_recipe.sql",
+      "kind": "added",
+      "lines_added": 32,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/3nf/mart/nf_dim_ingredient.sql",
+      "kind": "added",
+      "lines_added": 9,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/3nf/mart/nf_fct_inventory_transaction.sql",
+      "kind": "added",
+      "lines_added": 186,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/3nf/mart/nf_fct_stock_count.sql",
+      "kind": "added",
+      "lines_added": 16,
+      "lines_removed": 0
+    }
+  ],
+  "shared_diff": {
+    "files_added": 10,
+    "files_changed": 2,
+    "files_deleted": 0,
+    "dbt_models_touched": 10,
+    "question_files_touched": 0,
+    "lines_added": 128,
+    "lines_removed": 0,
+    "additive_share": 1.0
+  },
+  "shared_changes": [
+    {
+      "path": "warehouse/models/staging/_sources.yml",
+      "kind": "changed",
+      "lines_added": 5,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/_staging.yml",
+      "kind": "changed",
+      "lines_added": 60,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_goods_receipt.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_goods_receipt__versions.sql",
+      "kind": "added",
+      "lines_added": 12,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_ingredient.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_ingredient__versions.sql",
+      "kind": "added",
+      "lines_added": 9,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_recipe.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_recipe__versions.sql",
+      "kind": "added",
+      "lines_added": 10,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_stock_count.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_stock_count__versions.sql",
+      "kind": "added",
+      "lines_added": 10,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_waste.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_waste__versions.sql",
+      "kind": "added",
+      "lines_added": 12,
+      "lines_removed": 0
+    }
+  ],
+  "procedure": [
+    {
+      "name": "build the inventory subject area and its mart tables and load the new extracts",
+      "kind": "dbt",
+      "command": "build --select path:models/3nf path:tests/3nf --indirect-selection cautious",
+      "wall_seconds": 45.175,
+      "nodes": 185,
+      "rows_changed": 3847379,
+      "rows_removed": 0,
+      "tables": {
+        "bridge_promotion_group": {
+          "changed": 5015,
+          "removed": 0
+        },
+        "bridge_recipe": {
+          "changed": 138,
+          "removed": 0
+        },
+        "dim_ingredient": {
+          "changed": 17,
+          "removed": 0
+        },
+        "fct_inventory_transaction": {
+          "changed": 2054158,
+          "removed": 0
+        },
+        "fct_sales_line": {
+          "changed": 645958,
+          "removed": 0
+        },
+        "fct_shift": {
+          "changed": 16928,
+          "removed": 0
+        },
+        "fct_stock_count": {
+          "changed": 9503,
+          "removed": 0
+        },
+        "goods_receipt": {
+          "changed": 18075,
+          "removed": 0
+        },
+        "ingredient": {
+          "changed": 17,
+          "removed": 0
+        },
+        "order_line": {
+          "changed": 651188,
+          "removed": 0
+        },
+        "order_promotion": {
+          "changed": 5030,
+          "removed": 0
+        },
+        "recipe": {
+          "changed": 138,
+          "removed": 0
+        },
+        "sales_order": {
+          "changed": 406416,
+          "removed": 0
+        },
+        "shift": {
+          "changed": 17113,
+          "removed": 0
+        },
+        "stock_count": {
+          "changed": 9503,
+          "removed": 0
+        },
+        "waste": {
+          "changed": 8182,
+          "removed": 0
+        }
+      }
+    }
+  ],
+  "storage": null,
+  "incremental": [],
+  "erasure": null,
+  "regression": [
+    {
+      "question": "i01",
+      "layer": "core",
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 211,
+        "joins": 20,
+        "ctes": 13,
+        "subqueries": 1,
+        "window_functions": 2,
+        "tables": 10
+      }
+    },
+    {
+      "question": "i01",
+      "layer": "mart",
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 42,
+        "joins": 5,
+        "ctes": 2,
+        "subqueries": 0,
+        "window_functions": 0,
+        "tables": 4
+      }
+    },
+    {
+      "question": "i02",
+      "layer": "core",
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 155,
+        "joins": 13,
+        "ctes": 11,
+        "subqueries": 0,
+        "window_functions": 1,
+        "tables": 8
+      }
+    },
+    {
+      "question": "i02",
+      "layer": "mart",
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 41,
+        "joins": 1,
+        "ctes": 2,
+        "subqueries": 0,
+        "window_functions": 1,
+        "tables": 2
+      }
+    },
+    {
+      "question": "i03",
+      "layer": "core",
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 261,
+        "joins": 22,
+        "ctes": 17,
+        "subqueries": 1,
+        "window_functions": 5,
+        "tables": 10
+      }
+    },
+    {
+      "question": "i03",
+      "layer": "mart",
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 41,
+        "joins": 3,
+        "ctes": 2,
+        "subqueries": 0,
+        "window_functions": 0,
+        "tables": 3
+      }
+    },
+    {
+      "question": "q01",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q01",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q02",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q02",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q03",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q03",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q04",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q04",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q05",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q05",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q06",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q06",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q07",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q07",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q08",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q08",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q09",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q09",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q10",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q10",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    }
+  ]
+}

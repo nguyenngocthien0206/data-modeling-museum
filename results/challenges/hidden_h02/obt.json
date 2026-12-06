@@ -1,0 +1,293 @@
+{
+  "result_version": 4,
+  "challenge": "hidden_h02",
+  "group": "hidden",
+  "model": "obt",
+  "scale": "medium",
+  "generated_at": "2026-12-05T13:02:37+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "AMD Ryzen 7 7735HS with Radeon Graphics",
+      "cores": 16,
+      "ram_gb": 27.3,
+      "os": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0",
+      "matplotlib": "3.11.2",
+      "data-modeling-museum": "0.1.0"
+    },
+    "settings": {}
+  },
+  "extracts_added": 0,
+  "diff": {
+    "files_added": 2,
+    "files_changed": 1,
+    "files_deleted": 0,
+    "dbt_models_touched": 1,
+    "question_files_touched": 1,
+    "lines_added": 119,
+    "lines_removed": 0,
+    "additive_share": 1.0
+  },
+  "changes": [
+    {
+      "path": "warehouse/models/obt/presentation/_presentation.yml",
+      "kind": "changed",
+      "lines_added": 33,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/obt/presentation/obt_staff.sql",
+      "kind": "added",
+      "lines_added": 23,
+      "lines_removed": 0
+    },
+    {
+      "path": "questions/hidden/h02_quarter_end_headcount/obt__mart.sql",
+      "kind": "added",
+      "lines_added": 63,
+      "lines_removed": 0
+    }
+  ],
+  "shared_diff": null,
+  "shared_changes": [],
+  "procedure": [
+    {
+      "name": "build the roster table and run its checks",
+      "kind": "dbt",
+      "command": "build --select obt_staff --indirect-selection cautious",
+      "wall_seconds": 8.512,
+      "nodes": 4,
+      "rows_changed": 642,
+      "rows_removed": 0,
+      "tables": {
+        "obt_staff": {
+          "changed": 642,
+          "removed": 0
+        }
+      }
+    }
+  ],
+  "storage": null,
+  "incremental": [],
+  "erasure": null,
+  "regression": [
+    {
+      "question": "h02",
+      "layer": "core",
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 74,
+        "joins": 6,
+        "ctes": 5,
+        "subqueries": 0,
+        "window_functions": 0,
+        "tables": 3
+      }
+    },
+    {
+      "question": "h02",
+      "layer": "mart",
+      "new": true,
+      "ok": true,
+      "answer_overridden": true,
+      "problems": [],
+      "complexity": {
+        "lines": 67,
+        "joins": 4,
+        "ctes": 5,
+        "subqueries": 0,
+        "window_functions": 0,
+        "tables": 2
+      }
+    },
+    {
+      "question": "q01",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q01",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q02",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q02",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q03",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q03",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q04",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q04",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q05",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q05",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q06",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q06",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q07",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q07",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q08",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q08",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q09",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q09",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q10",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q10",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    }
+  ]
+}

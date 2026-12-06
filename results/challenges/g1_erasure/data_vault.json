@@ -1,0 +1,346 @@
+{
+  "result_version": 4,
+  "challenge": "g1_erasure",
+  "group": "governance",
+  "model": "data_vault",
+  "scale": "medium",
+  "generated_at": "2026-12-05T12:20:03+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "AMD Ryzen 7 7735HS with Radeon Graphics",
+      "cores": 16,
+      "ram_gb": 27.3,
+      "os": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0",
+      "matplotlib": "3.11.2",
+      "data-modeling-museum": "0.1.0"
+    },
+    "settings": {}
+  },
+  "extracts_added": 2,
+  "diff": {
+    "files_added": 1,
+    "files_changed": 0,
+    "files_deleted": 0,
+    "dbt_models_touched": 0,
+    "question_files_touched": 0,
+    "lines_added": 38,
+    "lines_removed": 0,
+    "additive_share": 1.0
+  },
+  "changes": [
+    {
+      "path": "warehouse/macros/data_vault/dv_erase.sql",
+      "kind": "added",
+      "lines_added": 38,
+      "lines_removed": 0
+    }
+  ],
+  "shared_diff": {
+    "files_added": 2,
+    "files_changed": 2,
+    "files_deleted": 0,
+    "dbt_models_touched": 2,
+    "question_files_touched": 0,
+    "lines_added": 23,
+    "lines_removed": 16,
+    "additive_share": 0.5897
+  },
+  "shared_changes": [
+    {
+      "path": "warehouse/models/staging/_sources.yml",
+      "kind": "changed",
+      "lines_added": 1,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/_staging.yml",
+      "kind": "changed",
+      "lines_added": 12,
+      "lines_removed": 16
+    },
+    {
+      "path": "warehouse/models/staging/stg_erasure_request.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_erasure_request__versions.sql",
+      "kind": "added",
+      "lines_added": 8,
+      "lines_removed": 0
+    }
+  ],
+  "procedure": [
+    {
+      "name": "the ordinary daily load, which adds the blanked version of each member",
+      "kind": "dbt",
+      "command": "build --select path:models/data_vault --indirect-selection cautious",
+      "wall_seconds": 39.171,
+      "nodes": 224,
+      "rows_changed": 80,
+      "rows_removed": 20,
+      "tables": {
+        "dim_customer": {
+          "changed": 40,
+          "removed": 20
+        },
+        "pit_customer": {
+          "changed": 20,
+          "removed": 0
+        },
+        "sat_customer_pii": {
+          "changed": 20,
+          "removed": 0
+        }
+      },
+      "personal_data_left": {
+        "dim_customer.email": 51,
+        "dim_customer.phone": 54,
+        "sat_customer_pii.email": 32,
+        "sat_customer_pii.phone": 33
+      }
+    },
+    {
+      "name": "blank the older rows of the personal data satellite",
+      "kind": "dbt",
+      "command": "run-operation dv_erase_personal_data",
+      "wall_seconds": 9.188,
+      "nodes": 1,
+      "rows_changed": 33,
+      "rows_removed": 33,
+      "tables": {
+        "sat_customer_pii": {
+          "changed": 33,
+          "removed": 33
+        }
+      },
+      "personal_data_left": {
+        "dim_customer.email": 51,
+        "dim_customer.phone": 54
+      }
+    },
+    {
+      "name": "rebuild the customer dimension of the information mart",
+      "kind": "dbt",
+      "command": "build --select dv_dim_customer --indirect-selection cautious",
+      "wall_seconds": 10.283,
+      "nodes": 5,
+      "rows_changed": 54,
+      "rows_removed": 54,
+      "tables": {
+        "dim_customer": {
+          "changed": 54,
+          "removed": 54
+        }
+      },
+      "personal_data_left": {}
+    }
+  ],
+  "storage": null,
+  "incremental": [],
+  "erasure": {
+    "values": 39,
+    "skipped_shared": 54,
+    "before": {
+      "dim_customer.email": 51,
+      "dim_customer.phone": 54,
+      "sat_customer_pii.email": 32,
+      "sat_customer_pii.phone": 33
+    },
+    "landing_purge": {
+      "wall_seconds": 3.59,
+      "files_rewritten": 41,
+      "rows_purged": 54
+    }
+  },
+  "regression": [
+    {
+      "question": "q01",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q01",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q02",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q02",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q03",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q03",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q04",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q04",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q05",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q05",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q06",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q06",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q07",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q07",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q08",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q08",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q09",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q09",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q10",
+      "layer": "core",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q10",
+      "layer": "mart",
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    }
+  ]
+}

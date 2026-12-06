@@ -1,0 +1,325 @@
+{
+  "schema_version": 2,
+  "metric": "build",
+  "scale": "medium",
+  "generated_at": "2026-12-05T10:18:59+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "AMD Ryzen 7 7735HS with Radeon Graphics",
+      "cores": 16,
+      "ram_gb": 27.3,
+      "os": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0",
+      "matplotlib": "3.11.2",
+      "data-modeling-museum": "0.1.0"
+    },
+    "settings": {
+      "incremental_days": 7
+    }
+  },
+  "records": [
+    {
+      "model": "3nf",
+      "kind": "incremental",
+      "as_of": "2025-06-24",
+      "seconds": 19.952,
+      "wall_seconds": 19.952,
+      "nodes": 0,
+      "rows_changed": 20245
+    },
+    {
+      "model": "3nf",
+      "kind": "incremental",
+      "as_of": "2025-06-25",
+      "seconds": 18.242,
+      "wall_seconds": 18.242,
+      "nodes": 0,
+      "rows_changed": 19361
+    },
+    {
+      "model": "3nf",
+      "kind": "incremental",
+      "as_of": "2025-06-26",
+      "seconds": 17.634,
+      "wall_seconds": 17.634,
+      "nodes": 0,
+      "rows_changed": 21432
+    },
+    {
+      "model": "3nf",
+      "kind": "incremental",
+      "as_of": "2025-06-27",
+      "seconds": 17.422,
+      "wall_seconds": 17.422,
+      "nodes": 0,
+      "rows_changed": 21877
+    },
+    {
+      "model": "3nf",
+      "kind": "incremental",
+      "as_of": "2025-06-28",
+      "seconds": 17.994,
+      "wall_seconds": 17.994,
+      "nodes": 0,
+      "rows_changed": 22495
+    },
+    {
+      "model": "3nf",
+      "kind": "incremental",
+      "as_of": "2025-06-29",
+      "seconds": 18.73,
+      "wall_seconds": 18.73,
+      "nodes": 0,
+      "rows_changed": 24317
+    },
+    {
+      "model": "3nf",
+      "kind": "incremental",
+      "as_of": "2025-06-30",
+      "seconds": 17.528,
+      "wall_seconds": 17.528,
+      "nodes": 0,
+      "rows_changed": 20659
+    },
+    {
+      "model": "kimball",
+      "kind": "incremental",
+      "as_of": "2025-06-24",
+      "seconds": 21.722,
+      "wall_seconds": 21.722,
+      "nodes": 0,
+      "rows_changed": 8054
+    },
+    {
+      "model": "kimball",
+      "kind": "incremental",
+      "as_of": "2025-06-25",
+      "seconds": 22.482,
+      "wall_seconds": 22.482,
+      "nodes": 0,
+      "rows_changed": 7693
+    },
+    {
+      "model": "kimball",
+      "kind": "incremental",
+      "as_of": "2025-06-26",
+      "seconds": 18.782,
+      "wall_seconds": 18.782,
+      "nodes": 0,
+      "rows_changed": 8512
+    },
+    {
+      "model": "kimball",
+      "kind": "incremental",
+      "as_of": "2025-06-27",
+      "seconds": 19.588,
+      "wall_seconds": 19.588,
+      "nodes": 0,
+      "rows_changed": 8651
+    },
+    {
+      "model": "kimball",
+      "kind": "incremental",
+      "as_of": "2025-06-28",
+      "seconds": 19.732,
+      "wall_seconds": 19.732,
+      "nodes": 0,
+      "rows_changed": 8906
+    },
+    {
+      "model": "kimball",
+      "kind": "incremental",
+      "as_of": "2025-06-29",
+      "seconds": 17.056,
+      "wall_seconds": 17.056,
+      "nodes": 0,
+      "rows_changed": 9646
+    },
+    {
+      "model": "kimball",
+      "kind": "incremental",
+      "as_of": "2025-06-30",
+      "seconds": 18.877,
+      "wall_seconds": 18.877,
+      "nodes": 0,
+      "rows_changed": 8185
+    },
+    {
+      "model": "data_vault",
+      "kind": "incremental",
+      "as_of": "2025-06-24",
+      "seconds": 29.709,
+      "wall_seconds": 29.709,
+      "nodes": 0,
+      "rows_changed": 48524
+    },
+    {
+      "model": "data_vault",
+      "kind": "incremental",
+      "as_of": "2025-06-25",
+      "seconds": 27.743,
+      "wall_seconds": 27.743,
+      "nodes": 0,
+      "rows_changed": 46611
+    },
+    {
+      "model": "data_vault",
+      "kind": "incremental",
+      "as_of": "2025-06-26",
+      "seconds": 28.656,
+      "wall_seconds": 28.656,
+      "nodes": 0,
+      "rows_changed": 51613
+    },
+    {
+      "model": "data_vault",
+      "kind": "incremental",
+      "as_of": "2025-06-27",
+      "seconds": 33.77,
+      "wall_seconds": 33.77,
+      "nodes": 0,
+      "rows_changed": 52959
+    },
+    {
+      "model": "data_vault",
+      "kind": "incremental",
+      "as_of": "2025-06-28",
+      "seconds": 34.53,
+      "wall_seconds": 34.53,
+      "nodes": 0,
+      "rows_changed": 54530
+    },
+    {
+      "model": "data_vault",
+      "kind": "incremental",
+      "as_of": "2025-06-29",
+      "seconds": 32.532,
+      "wall_seconds": 32.532,
+      "nodes": 0,
+      "rows_changed": 58894
+    },
+    {
+      "model": "data_vault",
+      "kind": "incremental",
+      "as_of": "2025-06-30",
+      "seconds": 30.336,
+      "wall_seconds": 30.336,
+      "nodes": 0,
+      "rows_changed": 49939
+    },
+    {
+      "model": "obt",
+      "kind": "incremental",
+      "as_of": "2025-06-24",
+      "seconds": 20.328,
+      "wall_seconds": 20.328,
+      "nodes": 0,
+      "rows_changed": 14941
+    },
+    {
+      "model": "obt",
+      "kind": "incremental",
+      "as_of": "2025-06-25",
+      "seconds": 19.635,
+      "wall_seconds": 19.635,
+      "nodes": 0,
+      "rows_changed": 13999
+    },
+    {
+      "model": "obt",
+      "kind": "incremental",
+      "as_of": "2025-06-26",
+      "seconds": 21.979,
+      "wall_seconds": 21.979,
+      "nodes": 0,
+      "rows_changed": 30022
+    },
+    {
+      "model": "obt",
+      "kind": "incremental",
+      "as_of": "2025-06-27",
+      "seconds": 22.526,
+      "wall_seconds": 22.526,
+      "nodes": 0,
+      "rows_changed": 24406
+    },
+    {
+      "model": "obt",
+      "kind": "incremental",
+      "as_of": "2025-06-28",
+      "seconds": 20.178,
+      "wall_seconds": 20.178,
+      "nodes": 0,
+      "rows_changed": 26403
+    },
+    {
+      "model": "obt",
+      "kind": "incremental",
+      "as_of": "2025-06-29",
+      "seconds": 22.581,
+      "wall_seconds": 22.581,
+      "nodes": 0,
+      "rows_changed": 17586
+    },
+    {
+      "model": "obt",
+      "kind": "incremental",
+      "as_of": "2025-06-30",
+      "seconds": 21.732,
+      "wall_seconds": 21.732,
+      "nodes": 0,
+      "rows_changed": 15022
+    },
+    {
+      "model": "staging",
+      "kind": "full",
+      "as_of": null,
+      "seconds": 16.975,
+      "wall_seconds": 16.975,
+      "nodes": 0,
+      "rows_changed": null
+    },
+    {
+      "model": "3nf",
+      "kind": "full",
+      "as_of": null,
+      "seconds": 51.828,
+      "wall_seconds": 51.828,
+      "nodes": 0,
+      "rows_changed": null
+    },
+    {
+      "model": "kimball",
+      "kind": "full",
+      "as_of": null,
+      "seconds": 39.889,
+      "wall_seconds": 39.889,
+      "nodes": 0,
+      "rows_changed": null
+    },
+    {
+      "model": "data_vault",
+      "kind": "full",
+      "as_of": null,
+      "seconds": 286.369,
+      "wall_seconds": 286.369,
+      "nodes": 0,
+      "rows_changed": null
+    },
+    {
+      "model": "obt",
+      "kind": "full",
+      "as_of": null,
+      "seconds": 64.374,
+      "wall_seconds": 64.374,
+      "nodes": 0,
+      "rows_changed": null
+    }
+  ]
+}

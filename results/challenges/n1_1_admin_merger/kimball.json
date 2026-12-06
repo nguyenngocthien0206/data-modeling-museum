@@ -1,0 +1,281 @@
+{
+  "result_version": 4,
+  "challenge": "n1_1_admin_merger",
+  "group": "business_change",
+  "model": "kimball",
+  "scale": "medium",
+  "generated_at": "2026-12-05T14:45:16+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "AMD Ryzen 7 7735HS with Radeon Graphics",
+      "cores": 16,
+      "ram_gb": 27.3,
+      "os": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0",
+      "matplotlib": "3.11.2",
+      "data-modeling-museum": "0.1.0"
+    },
+    "settings": {}
+  },
+  "extracts_added": 2171,
+  "diff": {
+    "files_added": 0,
+    "files_changed": 3,
+    "files_deleted": 0,
+    "dbt_models_touched": 2,
+    "question_files_touched": 0,
+    "lines_added": 53,
+    "lines_removed": 4,
+    "additive_share": 0.9298
+  },
+  "changes": [
+    {
+      "path": "warehouse/models/kimball/_kimball.yml",
+      "kind": "changed",
+      "lines_added": 7,
+      "lines_removed": 1
+    },
+    {
+      "path": "warehouse/models/kimball/dim_geography.sql",
+      "kind": "changed",
+      "lines_added": 40,
+      "lines_removed": 3
+    },
+    {
+      "path": "warehouse/models/kimball/dim_store.sql",
+      "kind": "changed",
+      "lines_added": 6,
+      "lines_removed": 0
+    }
+  ],
+  "shared_diff": {
+    "files_added": 2,
+    "files_changed": 3,
+    "files_deleted": 0,
+    "dbt_models_touched": 3,
+    "question_files_touched": 0,
+    "lines_added": 37,
+    "lines_removed": 4,
+    "additive_share": 0.9024
+  },
+  "shared_changes": [
+    {
+      "path": "warehouse/models/staging/_sources.yml",
+      "kind": "changed",
+      "lines_added": 3,
+      "lines_removed": 2
+    },
+    {
+      "path": "warehouse/models/staging/_staging.yml",
+      "kind": "changed",
+      "lines_added": 22,
+      "lines_removed": 2
+    },
+    {
+      "path": "warehouse/models/staging/stg_admin_unit_mapping.sql",
+      "kind": "added",
+      "lines_added": 2,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_admin_unit_mapping__versions.sql",
+      "kind": "added",
+      "lines_added": 9,
+      "lines_removed": 0
+    },
+    {
+      "path": "warehouse/models/staging/stg_ward__versions.sql",
+      "kind": "changed",
+      "lines_added": 1,
+      "lines_removed": 0
+    }
+  ],
+  "procedure": [
+    {
+      "name": "rebuild geography and stores with both boundary hierarchies",
+      "kind": "dbt",
+      "command": "build --select dim_geography dim_store --full-refresh --indirect-selection cautious",
+      "wall_seconds": 9.234,
+      "nodes": 12,
+      "rows_changed": 740,
+      "rows_removed": 481,
+      "tables": {
+        "dim_geography": {
+          "changed": 639,
+          "removed": 426
+        },
+        "dim_store": {
+          "changed": 101,
+          "removed": 55
+        }
+      }
+    },
+    {
+      "name": "load the three months of new extracts",
+      "kind": "dbt",
+      "command": "build --select path:models/kimball path:tests/kimball --indirect-selection cautious",
+      "wall_seconds": 34.487,
+      "nodes": 57,
+      "rows_changed": 816502,
+      "rows_removed": 88601,
+      "tables": {
+        "bridge_promotion_group": {
+          "changed": 5015,
+          "removed": 0
+        },
+        "dim_customer": {
+          "changed": 148601,
+          "removed": 88601
+        },
+        "fct_sales_line": {
+          "changed": 645958,
+          "removed": 0
+        },
+        "fct_shift": {
+          "changed": 16928,
+          "removed": 0
+        }
+      }
+    }
+  ],
+  "storage": null,
+  "incremental": [],
+  "erasure": null,
+  "regression": [
+    {
+      "question": "c01",
+      "layer": null,
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 12,
+        "joins": 1,
+        "ctes": 0,
+        "subqueries": 0,
+        "window_functions": 0,
+        "tables": 2
+      }
+    },
+    {
+      "question": "c02",
+      "layer": null,
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 12,
+        "joins": 1,
+        "ctes": 0,
+        "subqueries": 0,
+        "window_functions": 0,
+        "tables": 2
+      }
+    },
+    {
+      "question": "c03",
+      "layer": null,
+      "new": true,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": {
+        "lines": 13,
+        "joins": 1,
+        "ctes": 0,
+        "subqueries": 0,
+        "window_functions": 0,
+        "tables": 2
+      }
+    },
+    {
+      "question": "q01",
+      "layer": null,
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q02",
+      "layer": null,
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q03",
+      "layer": null,
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q04",
+      "layer": null,
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q06",
+      "layer": null,
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q07",
+      "layer": null,
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q08",
+      "layer": null,
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q09",
+      "layer": null,
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q10",
+      "layer": null,
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    }
+  ]
+}
