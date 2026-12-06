@@ -303,9 +303,9 @@ Hand-written lines approximate authoring effort. Compiled lines approximate what
 ### 9.6 Results files and report
 
 - `museum bench` writes one JSON per metric into `data/<scale>/results/`: `complexity`, `code_size`, `correctness`, `query_time`, `build`, `storage`, and `hidden` for the hidden questions (12.5). Every file follows `results/schema.json` (a versioned envelope with the machine spec, package versions and run settings, then raw records) and is checked against it when written and when read.
-- `museum report` turns them into one markdown file per axis (`correctness.md`, `consumption.md`, `production.md`) plus `hidden.md`, one table per measure, and four charts (joins per question, query time, full build against daily incremental, file size). A model keeps one color in every chart; a core layer is the same color with a hatch.
+- `museum report` turns them into one markdown file per axis (`correctness.md`, `consumption.md`, `production.md`, and `evolution.md` and `governance.md` from the challenge results in `data/<scale>/challenges/`, section 10.1) plus `hidden.md`, one table per measure, and four charts (joins per question, query time, full build against daily incremental, file size). A model keeps one color in every chart; a core layer is the same color with a hatch.
 - No table or chart adds two measures together, and nothing is ranked into a score (section 12.7).
-- During development results stay in `data/<scale>/results/`. Only the final full run commits `results/`.
+- During development results stay in `data/<scale>/results/`. A published run commits `results/`, with the challenge results in `results/challenges/` and a `results/README.md` that records how the run was made, its scale, and what is missing or known to be wrong. The current `results/` is a preliminary run at `medium`, published when the project was paused; the full run at `large` replaces it.
 
 ## 10. Challenges
 
@@ -350,7 +350,7 @@ File formats:
 - `procedure.yaml`: `steps`, each with a `name` and either `dbt` (arguments for dbt, run in the workspace) or `sql` (a file in the solution folder, run on the model's DuckDB file). Each step records wall time, dbt nodes, rows changed and rows removed in the model's file, in total and per table touched (a table whose columns changed counts all its rows). Optionally `measured_tables`: tables of the model whose compact size and rows the result reports (the structures a challenge adds, for example an event table).
 - Before the procedure the runner recreates the staging views over the extended landing; that setup is not timed. The workspace starts from the model's built files in `data/<scale>/warehouse/`, so `museum build` must have run for that model: the runner refuses a file without tables, such as the empty file dbt creates for every other model when it builds one.
 - A hidden challenge's solution adds the answer files under `questions/hidden/<id>_<slug>/`. The runner loads the listed hidden questions from the workspace, so those files are the ones checked, next to the main questions.
-- Result: `data/<scale>/challenges/<id>/<model>.json` with the diff metrics, every changed file, the procedure steps, the storage of the measured tables, the daily replay, the erasure checks of a governance challenge and the regression (per question and layer: correct or not, new or main, and whether the model had to override its answer file).
+- Result: `data/<scale>/challenges/<id>/<model>.json` with the diff metrics, every changed file, the procedure steps, the storage of the measured tables, the daily replay, the erasure checks of a governance challenge and the regression (per question and layer: correct or not, new or main, whether the model had to override its answer file, and the SQL complexity of each answer to a new question, counted as in 9.1).
 - `challenges/_example/` is a small challenge, solved for Kimball only, that the tests use to exercise the framework. It is not part of the findings.
 
 Challenges are independent. Each is applied to the frozen base only.
@@ -483,10 +483,10 @@ Commands (the CLI is the real entry point; the Makefile wraps it for convenience
 | `uv run museum build --model kimball` | Build one model (or all); the staging views are recreated first, so a model and its staging share the same `--as-of` date |
 | `uv run museum verify` | Run every answer file of every question against its model and print a pass/fail matrix (`--model`, `--question` narrow it down; `--hidden` checks the hidden questions instead) |
 | `uv run museum bench` | Run build, storage, code, complexity, timing and hidden metrics (`--model`, `--only build,timing`, `--days`) and write JSON to `data/<scale>/results/` |
-| `uv run museum challenge run <id>` | Run one challenge on all models |
+| `uv run museum challenge run <id>` | Run one challenge on all models (`--all` runs every challenge, `--model` narrows it down) |
 | `uv run museum challenge diff <id> <model>` | Print one model's logical diff for a challenge |
 | `uv run museum report` | Turn the results JSON into markdown tables and charts next to it |
-| `uv run museum all` (or `make all`) | Everything above in order |
+| `uv run museum all` (or `make all`) | Generate, build, verify, bench and report, in order. Challenges run apart, with `museum challenge run --all` before the report |
 
 Every command that touches data takes `--scale small|medium|large` (default `small`). The Makefile also offers `make lint`, `make format` and `make test`.
 
