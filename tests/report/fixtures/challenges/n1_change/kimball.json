@@ -1,0 +1,73 @@
+{
+  "result_version": 4,
+  "challenge": "n1_change",
+  "group": "business_change",
+  "model": "kimball",
+  "scale": "fixture",
+  "generated_at": "2026-01-05T09:00:00+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "Fixture CPU",
+      "cores": 8,
+      "ram_gb": 16.0,
+      "os": "FixtureOS",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0"
+    },
+    "settings": {}
+  },
+  "extracts_added": 0,
+  "diff": {
+    "files_added": 0,
+    "files_changed": 2,
+    "files_deleted": 0,
+    "dbt_models_touched": 2,
+    "question_files_touched": 0,
+    "lines_added": 14,
+    "lines_removed": 6,
+    "additive_share": 0.7
+  },
+  "changes": [],
+  "shared_diff": null,
+  "shared_changes": [],
+  "procedure": [
+    {
+      "name": "rebuild",
+      "kind": "dbt",
+      "command": "run --select x",
+      "wall_seconds": 12.34,
+      "nodes": 3,
+      "rows_changed": 1500,
+      "rows_removed": 0,
+      "tables": {}
+    }
+  ],
+  "storage": null,
+  "incremental": [],
+  "erasure": null,
+  "regression": [
+    {
+      "question": "q01",
+      "layer": null,
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q02",
+      "layer": null,
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    }
+  ]
+}

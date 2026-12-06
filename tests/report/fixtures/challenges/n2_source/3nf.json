@@ -1,0 +1,150 @@
+{
+  "result_version": 4,
+  "challenge": "n2_source",
+  "group": "extension",
+  "model": "3nf",
+  "scale": "fixture",
+  "generated_at": "2026-01-05T09:00:00+00:00",
+  "environment": {
+    "machine": {
+      "cpu": "Fixture CPU",
+      "cores": 8,
+      "ram_gb": 16.0,
+      "os": "FixtureOS",
+      "python": "3.11.9"
+    },
+    "versions": {
+      "duckdb": "2.0.1",
+      "dbt-core": "1.12.7",
+      "dbt-duckdb": "1.11.1",
+      "sqlglot": "30.35.0"
+    },
+    "settings": {}
+  },
+  "extracts_added": 90,
+  "diff": {
+    "files_added": 4,
+    "files_changed": 2,
+    "files_deleted": 0,
+    "dbt_models_touched": 4,
+    "question_files_touched": 2,
+    "lines_added": 120,
+    "lines_removed": 0,
+    "additive_share": 1.0
+  },
+  "changes": [],
+  "shared_diff": {
+    "files_added": 2,
+    "files_changed": 0,
+    "files_deleted": 0,
+    "dbt_models_touched": 2,
+    "question_files_touched": 0,
+    "lines_added": 40,
+    "lines_removed": 0,
+    "additive_share": 1.0
+  },
+  "shared_changes": [],
+  "procedure": [
+    {
+      "name": "build",
+      "kind": "dbt",
+      "command": "run --select x",
+      "wall_seconds": 41.0,
+      "nodes": 3,
+      "rows_changed": 26000,
+      "rows_removed": 0,
+      "tables": {}
+    }
+  ],
+  "storage": {
+    "compact_bytes": 5242880,
+    "rows": {
+      "delivery": 9000,
+      "delivery_hist": 1200
+    }
+  },
+  "incremental": [
+    {
+      "model": "3nf",
+      "kind": "incremental",
+      "as_of": "2025-07-01",
+      "seconds": 5.1,
+      "wall_seconds": 13.1,
+      "nodes": 10,
+      "rows_changed": 701
+    },
+    {
+      "model": "3nf",
+      "kind": "incremental",
+      "as_of": "2025-07-02",
+      "seconds": 5.2,
+      "wall_seconds": 13.2,
+      "nodes": 10,
+      "rows_changed": 702
+    },
+    {
+      "model": "3nf",
+      "kind": "incremental",
+      "as_of": "2025-07-03",
+      "seconds": 5.3,
+      "wall_seconds": 13.3,
+      "nodes": 10,
+      "rows_changed": 703
+    }
+  ],
+  "erasure": null,
+  "regression": [
+    {
+      "question": "q01",
+      "layer": null,
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "q02",
+      "layer": null,
+      "new": false,
+      "ok": true,
+      "answer_overridden": false,
+      "problems": [],
+      "complexity": null
+    },
+    {
+      "question": "x01",
+      "layer": "core",
+      "new": true,
+      "ok": true,
+      "answer_overridden": true,
+      "problems": [],
+      "complexity": {
+        "lines": 70,
+        "joins": 6,
+        "ctes": 1,
+        "subqueries": 0,
+        "window_functions": 0,
+        "tables": 7
+      }
+    },
+    {
+      "question": "x01",
+      "layer": "mart",
+      "new": true,
+      "ok": false,
+      "answer_overridden": true,
+      "problems": [
+        "2 rows missing"
+      ],
+      "complexity": {
+        "lines": 31,
+        "joins": 2,
+        "ctes": 1,
+        "subqueries": 0,
+        "window_functions": 0,
+        "tables": 3
+      }
+    }
+  ]
+}
