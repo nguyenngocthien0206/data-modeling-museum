@@ -3,6 +3,7 @@
 import dataclasses
 import shutil
 
+import duckdb
 import pytest
 
 from museum.metrics import bench, query_time
@@ -100,3 +101,16 @@ def test_a_wrong_answer_is_not_timed(documents, bench_paths):
     (record,) = query_time.time_model("kimball", wrong, bench_paths)
     assert record["status"].startswith("skipped")
     assert record["median_ms"] is None
+
+
+def test_timing_process_draws_no_progress_bar(tmp_path):
+    database = tmp_path / "model.duckdb"
+    duckdb.connect(str(database)).close()
+    job = {
+        "database": str(database),
+        **query_time.SETTINGS,
+        "timed_runs": 1,
+        "queries": [{"key": 0, "sql": "select 1 where not current_setting('enable_progress_bar')"}],
+    }
+    # A long query would otherwise print the bar into the JSON on stdout.
+    assert query_time.run_child(job)["timings"]["0"]["rows"] == 1
